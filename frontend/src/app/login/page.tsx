@@ -52,7 +52,7 @@ export default function LoginPage() {
       subtitle={
         <>
           New here?{" "}
-          <Link href="/register" className="font-semibold text-emerald-800 underline underline-offset-2">
+          <Link href="/register" className="font-semibold text-sage-800 underline underline-offset-2">
             Create an account
           </Link>
         </>

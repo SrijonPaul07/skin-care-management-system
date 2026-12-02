@@ -9,7 +9,7 @@ import { useApi } from "@/lib/useApi";
 import type { Appointment, AppointmentStatus, Paged } from "@/types";
 
 const inputClass =
-  "block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30";
+  "block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30";
 
 /** Next steps an admin can take from each status (same rules as the API). */
 const NEXT: Record<AppointmentStatus, { to: AppointmentStatus; label: string }[]> = {
@@ -71,7 +71,7 @@ export default function AdminAppointmentsPage() {
         description="Confirm requests, mark visits completed or cancel them. Every status change is written to the audit log by a database trigger."
       />
 
-      <div role="search" className="mb-4 grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div role="search" className="mb-4 grid gap-3 rounded-2xl border border-sand-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="appt-status" className="mb-1.5 block text-sm font-medium">Status</label>
           <select
@@ -111,9 +111,9 @@ export default function AdminAppointmentsPage() {
         <EmptyState title="No appointments match" message={status === "REQUESTED" ? "There are no requests waiting." : "Try different filters."} />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-stone-200 text-stone-600">
+              <thead className="border-b border-sand-200 text-sand-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">When</th>
                   <th scope="col" className="px-3 py-3 font-semibold">Patient</th>
@@ -122,20 +122,20 @@ export default function AdminAppointmentsPage() {
                   <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-sand-100">
                 {data.items.map((a) => (
                   <tr key={a.id}>
                     <td className="whitespace-nowrap px-5 py-3">
                       <p className="font-medium">{formatDate(a.appointment_date)}</p>
-                      <p className="text-stone-600">{formatTime(a.appointment_time)}</p>
+                      <p className="text-sand-600">{formatTime(a.appointment_time)}</p>
                     </td>
                     <td className="px-3 py-3">
                       <p className="font-medium">{a.user_name}</p>
-                      <p className="text-stone-600">{a.user_email}</p>
+                      <p className="text-sand-600">{a.user_email}</p>
                     </td>
                     <td className="max-w-xs px-3 py-3">
                       <p>{a.reason}</p>
-                      {a.notes && <p className="text-stone-600">{a.notes}</p>}
+                      {a.notes && <p className="text-sand-600">{a.notes}</p>}
                     </td>
                     <td className="px-3 py-3">
                       <Badge tone={APPOINTMENT_STATUS_TONE[a.status]}>{APPOINTMENT_STATUS_LABELS[a.status]}</Badge>

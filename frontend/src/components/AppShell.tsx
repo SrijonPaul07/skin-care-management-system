@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { DaisyMark } from "./Daisy";
 import { Loading } from "./ui";
 
 const userLinks = [
@@ -30,19 +31,23 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Logo() {
+export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link
       href="/"
-      className="flex items-center gap-2 rounded-lg font-extrabold tracking-tight text-stone-950 focus-visible:outline-2 focus-visible:outline-emerald-600"
+      className={`flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage-600 ${
+        light ? "text-white" : "text-sand-950"
+      }`}
     >
       <span
         aria-hidden="true"
-        className="grid h-9 w-9 place-items-center rounded-lg bg-emerald-700 text-sm text-white"
+        className={`grid h-10 w-10 place-items-center rounded-full ${light ? "bg-white/20 ring-1 ring-white/60" : "bg-sage-400"}`}
       >
-        SC
+        <DaisyMark size={22} />
       </span>
-      <span className="text-lg">SkinCare MS</span>
+      <span className="font-display text-2xl leading-none font-medium tracking-tight">
+        skincare<span className="sr-only"> management system</span>
+      </span>
     </Link>
   );
 }
@@ -68,7 +73,7 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
 
   if (loading || !user || (admin && user.role !== "ADMIN")) {
     return (
-      <div className="min-h-screen bg-stone-50">
+      <div className="min-h-screen bg-sand-50">
         <Loading label="Checking your session…" />
       </div>
     );
@@ -82,39 +87,39 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-stone-50">
+    <div className="flex min-h-screen flex-col bg-sand-50">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-sand-200 bg-sand-50/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Logo />
           <div className="hidden items-center gap-3 lg:flex">
             {user.role === "ADMIN" && (
               <Link
                 href={pathname.startsWith("/admin") ? "/products" : "/admin"}
-                className="rounded-lg px-3 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+                className="rounded-full px-4 py-2 text-sm font-semibold text-sage-800 hover:bg-sage-100"
               >
                 {pathname.startsWith("/admin") ? "View catalog" : "Admin panel"}
               </Link>
             )}
-            <span className="max-w-48 truncate text-sm text-stone-600" title={user.email}>
+            <span className="max-w-48 truncate text-sm text-sand-600" title={user.email}>
               {user.full_name}
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-11 rounded-lg border border-stone-300 px-4 text-sm font-semibold hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              className="min-h-11 rounded-full border border-sand-300 bg-white px-5 text-sm font-semibold hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-sage-600"
             >
               Log out
             </button>
           </div>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-lg border border-stone-300 lg:hidden"
+            className="grid h-11 w-11 place-items-center rounded-full border border-sand-300 bg-white lg:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
@@ -132,7 +137,7 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
                 <Link
                   href={l.href}
                   aria-current={isActive(pathname, l.href) ? "page" : undefined}
-                  className="block whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-stone-600 hover:text-stone-950 aria-[current=page]:border-emerald-700 aria-[current=page]:text-emerald-800"
+                  className="block whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-sand-600 hover:text-sand-950 aria-[current=page]:border-sage-700 aria-[current=page]:text-sage-800"
                 >
                   {l.label}
                 </Link>
@@ -141,14 +146,14 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
           </ul>
         </nav>
         {menuOpen && (
-          <nav id="mobile-nav" aria-label="Main" className="border-t border-stone-200 bg-white px-4 pb-4 lg:hidden">
+          <nav id="mobile-nav" aria-label="Main" className="border-t border-sand-200 bg-sand-50 px-4 pb-4 lg:hidden">
             <ul className="py-2">
               {links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={isActive(pathname, l.href) ? "page" : undefined}
-                    className="block rounded-lg px-3 py-3 font-medium text-stone-700 aria-[current=page]:bg-emerald-50 aria-[current=page]:text-emerald-800"
+                    className="block rounded-lg px-3 py-3 font-medium text-sand-700 aria-[current=page]:bg-sage-50 aria-[current=page]:text-sage-800"
                   >
                     {l.label}
                   </Link>
@@ -158,19 +163,19 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
                 <li>
                   <Link
                     href={pathname.startsWith("/admin") ? "/products" : "/admin"}
-                    className="block rounded-lg px-3 py-3 font-semibold text-emerald-800"
+                    className="block rounded-lg px-3 py-3 font-semibold text-sage-800"
                   >
                     {pathname.startsWith("/admin") ? "View catalog" : "Admin panel"}
                   </Link>
                 </li>
               )}
             </ul>
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 pt-3">
-              <span className="truncate text-sm text-stone-600">{user.email}</span>
+            <div className="flex items-center justify-between gap-3 border-t border-sand-200 pt-3">
+              <span className="truncate text-sm text-sand-600">{user.email}</span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="min-h-11 rounded-lg border border-stone-300 px-4 text-sm font-semibold"
+                className="min-h-11 rounded-full border border-sand-300 bg-white px-5 text-sm font-semibold"
               >
                 Log out
               </button>
@@ -188,10 +193,11 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-stone-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-5 text-sm text-stone-500 sm:px-6">
-        SkinCare MS records what you report and gives general information only. It does not diagnose or
-        treat any condition. For persistent or severe skin problems, see a dermatologist.
+    <footer className="bg-sage-100">
+      <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-6 text-sm text-sage-900 sm:px-6">
+        <DaisyMark size={18} color="#7b9d55" />
+        <p>SkinCare MS records what you report and gives general information only. It does not diagnose or
+        treat any condition. For persistent or severe skin problems, see a dermatologist.</p>
       </div>
     </footer>
   );

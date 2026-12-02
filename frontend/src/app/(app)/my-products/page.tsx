@@ -75,7 +75,7 @@ export default function MyProductsPage() {
             type="button"
             aria-selected={status === t.value}
             onClick={() => setStatus(t.value)}
-            className="min-h-11 whitespace-nowrap rounded-full border border-stone-300 bg-white px-4 text-sm font-semibold aria-selected:border-emerald-700 aria-selected:bg-emerald-700 aria-selected:text-white"
+            className="min-h-11 whitespace-nowrap rounded-full border border-sand-300 bg-white px-4 text-sm font-semibold aria-selected:border-sage-700 aria-selected:bg-sage-700 aria-selected:text-white"
           >
             {t.label}
           </button>
@@ -95,34 +95,34 @@ export default function MyProductsPage() {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {data.map((item) => (
-            <li key={item.id} className="flex flex-col rounded-xl border border-stone-200 bg-white p-5">
+            <li key={item.id} className="flex flex-col rounded-2xl border border-sand-200 bg-white p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm text-emerald-800">{item.category_name}</p>
-                  <Link href={`/products/${item.product_id}`} className="text-lg font-bold hover:underline">
+                  <p className="text-sm text-sage-800">{item.category_name}</p>
+                  <Link href={`/products/${item.product_id}`} className="font-display text-lg font-semibold hover:underline">
                     {item.product_name}
                   </Link>
-                  <p className="text-sm text-stone-600">{item.brand}</p>
+                  <p className="text-sm text-sand-600">{item.brand}</p>
                 </div>
                 <Badge tone={statusTone[item.status]}>{CABINET_STATUS_LABELS[item.status]}</Badge>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 <div>
-                  <dt className="text-stone-500">Since</dt>
+                  <dt className="text-sand-500">Since</dt>
                   <dd className="font-medium">{formatDate(item.start_date)}</dd>
                 </div>
                 <div>
-                  <dt className="text-stone-500">{item.end_date ? "Until" : "How often"}</dt>
+                  <dt className="text-sand-500">{item.end_date ? "Until" : "How often"}</dt>
                   <dd className="font-medium">{item.end_date ? formatDate(item.end_date) : item.frequency || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-stone-500">Rating</dt>
+                  <dt className="text-sand-500">Rating</dt>
                   <dd className="font-medium" aria-label={item.rating ? `${item.rating} out of 5` : "Not rated"}>
                     {item.rating ? "★".repeat(item.rating) + "☆".repeat(5 - item.rating) : "Not rated"}
                   </dd>
                 </div>
               </dl>
-              {item.personal_notes && <p className="mt-3 text-sm text-stone-700">{item.personal_notes}</p>}
+              {item.personal_notes && <p className="mt-3 text-sm text-sand-700">{item.personal_notes}</p>}
               <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
                 {item.has_allergy_conflict && <AllergyBadge />}
                 <span className="flex-1" />

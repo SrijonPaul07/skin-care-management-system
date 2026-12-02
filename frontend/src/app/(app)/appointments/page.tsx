@@ -53,9 +53,9 @@ export default function AppointmentsPage() {
       ) : (
         <div className="space-y-8">
           <section>
-            <h2 className="mb-3 text-xl font-bold">Upcoming</h2>
+            <h2 className="mb-3 font-display text-xl font-semibold">Upcoming</h2>
             {upcoming.length === 0 ? (
-              <Card><p className="text-stone-600">Nothing upcoming.</p></Card>
+              <Card><p className="text-sand-600">Nothing upcoming.</p></Card>
             ) : (
               <ul className="grid gap-4 md:grid-cols-2">
                 {upcoming.map((a) => (
@@ -77,7 +77,7 @@ export default function AppointmentsPage() {
           </section>
           {past.length > 0 && (
             <section>
-              <h2 className="mb-3 text-xl font-bold">Past and cancelled</h2>
+              <h2 className="mb-3 font-display text-xl font-semibold">Past and cancelled</h2>
               <ul className="grid gap-4 md:grid-cols-2">
                 {past.map((a) => <AppointmentCard key={a.id} a={a} />)}
               </ul>
@@ -127,16 +127,16 @@ export default function AppointmentsPage() {
 
 function AppointmentCard({ a, actions }: { a: Appointment; actions?: React.ReactNode }) {
   return (
-    <li className="flex flex-col rounded-xl border border-stone-200 bg-white p-5">
+    <li className="flex flex-col rounded-2xl border border-sand-200 bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-lg font-bold">{formatDate(a.appointment_date)}</p>
-          <p className="text-stone-600">{formatTime(a.appointment_time)}</p>
+          <p className="font-display text-lg font-semibold">{formatDate(a.appointment_date)}</p>
+          <p className="text-sand-600">{formatTime(a.appointment_time)}</p>
         </div>
         <Badge tone={APPOINTMENT_STATUS_TONE[a.status]}>{APPOINTMENT_STATUS_LABELS[a.status]}</Badge>
       </div>
-      <p className="mt-3 text-stone-800">{a.reason}</p>
-      {a.notes && <p className="mt-1 text-sm text-stone-600">{a.notes}</p>}
+      <p className="mt-3 text-sand-800">{a.reason}</p>
+      {a.notes && <p className="mt-1 text-sm text-sand-600">{a.notes}</p>}
       {actions && <div className="mt-auto flex justify-end gap-2 pt-4">{actions}</div>}
     </li>
   );
@@ -220,13 +220,13 @@ function AppointmentForm({
         />
       </div>
       <fieldset>
-        <legend className="text-sm font-medium text-stone-800">Time</legend>
+        <legend className="text-sm font-medium text-sand-800">Time</legend>
         {slotsError ? (
           <p className="mt-2 text-sm text-rose-700">{slotsError}</p>
         ) : slots === null ? (
-          <p className="mt-2 text-sm text-stone-600">Loading free slots…</p>
+          <p className="mt-2 text-sm text-sand-600">Loading free slots…</p>
         ) : slots.length === 0 ? (
-          <p className="mt-2 text-sm text-stone-600">No free slots on this date. Please choose another day.</p>
+          <p className="mt-2 text-sm text-sand-600">No free slots on this date. Please choose another day.</p>
         ) : (
           <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Free time slots">
             {slots.map((s) => (
@@ -236,8 +236,8 @@ function AppointmentForm({
                 role="radio"
                 aria-checked={time === s}
                 onClick={() => setTime(s)}
-                className={`min-h-11 whitespace-nowrap rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
-                  time === s ? "border-emerald-700 bg-emerald-700 text-white" : "border-stone-300 hover:bg-emerald-50"
+                className={`min-h-11 whitespace-nowrap rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 ${
+                  time === s ? "border-sage-700 bg-sage-700 text-white" : "border-sand-300 hover:bg-sage-50"
                 }`}
               >
                 {formatTime(s)}

@@ -8,16 +8,16 @@ import { useApi } from "@/lib/useApi";
 import type { AdminStats } from "@/types";
 
 /** Horizontal bar list (HTML rows with a % width). */
-function Bars({ rows, color = "bg-emerald-600" }: { rows: { label: string; value: number }[]; color?: string }) {
+function Bars({ rows, color = "bg-sage-600" }: { rows: { label: string; value: number }[]; color?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <ul className="space-y-2.5">
       {rows.map((r) => (
         <li key={r.label} className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
-          <span className="truncate text-stone-700" title={r.label}>
+          <span className="truncate text-sand-700" title={r.label}>
             {r.label}
           </span>
-          <span className="h-3 rounded-full bg-stone-100">
+          <span className="h-3 rounded-full bg-sand-100">
             <span className={`block h-full rounded-full ${color}`} style={{ width: `${(r.value / max) * 100}%` }} />
           </span>
           <span className="text-right font-semibold tabular-nums">{r.value}</span>
@@ -50,7 +50,7 @@ export default function AdminOverviewPage() {
             label="Pending appointments"
             value={t.pending_appointments}
             hint={
-              <Link href="/admin/appointments" className="font-semibold text-emerald-800 underline underline-offset-2">
+              <Link href="/admin/appointments" className="font-semibold text-sage-800 underline underline-offset-2">
                 Review requests
               </Link>
             }
@@ -77,7 +77,7 @@ export default function AdminOverviewPage() {
         <Card>
           <h2 className="mb-4 font-bold">Most common allergies</h2>
           {data.allergens.length === 0 ? (
-            <p className="text-stone-600">No allergies recorded yet.</p>
+            <p className="text-sand-600">No allergies recorded yet.</p>
           ) : (
             <Bars color="bg-rose-400" rows={data.allergens.map((r) => ({ label: r.name, value: r.user_count }))} />
           )}
@@ -87,10 +87,10 @@ export default function AdminOverviewPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card className="p-0">
           <h2 className="px-5 pt-5 font-bold">Most used products</h2>
-          <p className="px-5 text-sm text-stone-600">Ranked inside each category with the RANK() window function.</p>
+          <p className="px-5 text-sm text-sand-600">Ranked inside each category with the RANK() window function.</p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="border-b border-stone-200 text-stone-600">
+              <thead className="border-b border-sand-200 text-sand-600">
                 <tr>
                   <th scope="col" className="px-5 py-2 font-semibold">Product</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Category</th>
@@ -99,11 +99,11 @@ export default function AdminOverviewPage() {
                   <th scope="col" className="px-5 py-2 text-right font-semibold">Rank</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-sand-100">
                 {data.topProducts.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-2.5 font-medium">{p.name}</td>
-                    <td className="px-3 py-2.5 text-stone-600">{p.category}</td>
+                    <td className="px-3 py-2.5 text-sand-600">{p.category}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{p.user_count}</td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{p.avg_rating ?? "—"}</td>
                     <td className="px-5 py-2.5 text-right tabular-nums">#{p.rank_in_category}</td>
@@ -115,11 +115,11 @@ export default function AdminOverviewPage() {
         </Card>
         <Card>
           <h2 className="mb-3 font-bold">Recent registrations</h2>
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-sand-100">
             {data.recentUsers.map((u) => (
               <li key={u.id} className="py-2.5">
                 <p className="font-medium">{u.full_name}</p>
-                <p className="truncate text-sm text-stone-600">
+                <p className="truncate text-sm text-sand-600">
                   {u.email} · {formatDateTime(u.created_at)}
                 </p>
               </li>

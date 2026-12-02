@@ -58,7 +58,7 @@ export default function AdminUsersPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30"
+          className="block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30"
         />
       </div>
 
@@ -70,9 +70,9 @@ export default function AdminUsersPage() {
         <EmptyState title="No users found" message="Try another name or email." />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-stone-200 text-stone-600">
+              <thead className="border-b border-sand-200 text-sand-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">Name</th>
                   <th scope="col" className="px-3 py-3 font-semibold">Role</th>
@@ -83,12 +83,12 @@ export default function AdminUsersPage() {
                   <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-sand-100">
                 {data.items.map((u) => (
                   <tr key={u.id}>
                     <td className="px-5 py-3">
                       <p className="font-medium">{u.full_name}</p>
-                      <p className="text-stone-600">{u.email}</p>
+                      <p className="text-sand-600">{u.email}</p>
                     </td>
                     <td className="px-3 py-3">{u.role === "ADMIN" ? <Badge tone="blue">Admin</Badge> : "User"}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{u.routine_count}</td>

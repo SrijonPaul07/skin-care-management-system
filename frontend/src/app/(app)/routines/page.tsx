@@ -33,8 +33,8 @@ export default function RoutinesPage() {
             <li key={r.id}>
               <Link
                 href={`/routines/${r.id}`}
-                className={`block h-full rounded-xl border bg-white p-5 hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600 ${
-                  r.is_active ? "border-stone-200" : "border-dashed border-stone-300 opacity-75"
+                className={`block h-full rounded-2xl border bg-white p-5 hover:border-sage-600 focus-visible:outline-2 focus-visible:outline-sage-600 ${
+                  r.is_active ? "border-sand-200" : "border-dashed border-sand-300 opacity-75"
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -43,13 +43,13 @@ export default function RoutinesPage() {
                   </Badge>
                   {!r.is_active && <Badge>Inactive</Badge>}
                 </div>
-                <h2 className="mt-2 text-xl font-bold">{r.name}</h2>
-                <p className="text-sm text-stone-600">{plural(r.step_count, "step")}</p>
+                <h2 className="mt-2 font-display text-xl font-semibold">{r.name}</h2>
+                <p className="text-sm text-sand-600">{plural(r.step_count, "step")}</p>
                 {r.product_names.length > 0 && (
-                  <ol className="mt-3 space-y-1 text-sm text-stone-700">
+                  <ol className="mt-3 space-y-1 text-sm text-sand-700">
                     {r.product_names.map((name, i) => (
                       <li key={i} className="flex gap-2">
-                        <span className="w-5 shrink-0 text-right font-semibold text-emerald-700">{i + 1}.</span>
+                        <span className="w-5 shrink-0 text-right font-semibold text-sage-700">{i + 1}.</span>
                         <span className="truncate">{name}</span>
                       </li>
                     ))}

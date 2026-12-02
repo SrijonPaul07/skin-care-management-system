@@ -26,9 +26,9 @@ export default function AdminCategoriesPage() {
       ) : error || !data ? (
         <ErrorState message={error ?? "No data"} onRetry={reload} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+        <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-stone-200 text-stone-600">
+            <thead className="border-b border-sand-200 text-sand-600">
               <tr>
                 <th scope="col" className="px-5 py-3 font-semibold">Name</th>
                 <th scope="col" className="px-3 py-3 text-right font-semibold">Products</th>
@@ -37,12 +37,12 @@ export default function AdminCategoriesPage() {
                 <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100">
+            <tbody className="divide-y divide-sand-100">
               {data.map((c) => (
                 <tr key={c.id}>
                   <td className="px-5 py-3">
                     <p className="font-medium">{c.name}</p>
-                    <p className="text-stone-600">{c.description}</p>
+                    <p className="text-sand-600">{c.description}</p>
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">{c.product_count}</td>
                   <td className="px-3 py-3 text-right tabular-nums">{c.active_product_count}</td>

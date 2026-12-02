@@ -27,7 +27,7 @@ export default function AuditLogsPage() {
             setAction(e.target.value);
             setPage(1);
           }}
-          className="block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base"
+          className="block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base"
         >
           <option value="">All actions</option>
           {data?.actions.map((a) => (
@@ -44,9 +44,9 @@ export default function AuditLogsPage() {
         <EmptyState title="No log entries" />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-stone-200 text-stone-600">
+              <thead className="border-b border-sand-200 text-sand-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">Time</th>
                   <th scope="col" className="px-3 py-3 font-semibold">Action</th>
@@ -55,16 +55,16 @@ export default function AuditLogsPage() {
                   <th scope="col" className="px-5 py-3 font-semibold">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-sand-100">
                 {data.items.map((l) => (
                   <tr key={l.id}>
-                    <td className="whitespace-nowrap px-5 py-2.5 text-stone-600">{formatDateTime(l.created_at)}</td>
+                    <td className="whitespace-nowrap px-5 py-2.5 text-sand-600">{formatDateTime(l.created_at)}</td>
                     <td className="px-3 py-2.5 font-mono text-xs font-semibold">{l.action}</td>
-                    <td className="px-3 py-2.5">{l.user_name ?? <span className="text-stone-500">System</span>}</td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-stone-600">
+                    <td className="px-3 py-2.5">{l.user_name ?? <span className="text-sand-500">System</span>}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-sand-600">
                       {l.entity_type ? `${l.entity_type} #${l.entity_id}` : "—"}
                     </td>
-                    <td className="px-5 py-2.5 font-mono text-xs text-stone-600 [overflow-wrap:anywhere]">
+                    <td className="px-5 py-2.5 font-mono text-xs text-sand-600 [overflow-wrap:anywhere]">
                       {l.details ? JSON.stringify(l.details) : ""}
                     </td>
                   </tr>

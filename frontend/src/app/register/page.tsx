@@ -59,7 +59,7 @@ export default function RegisterPage() {
       subtitle={
         <>
           Already registered?{" "}
-          <Link href="/login" className="font-semibold text-emerald-800 underline underline-offset-2">
+          <Link href="/login" className="font-semibold text-sage-800 underline underline-offset-2">
             Log in
           </Link>
         </>

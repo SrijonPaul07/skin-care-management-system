@@ -1,7 +1,43 @@
 @import "tailwindcss";
 
+/*
+  Theme: "daisy field". Sage green, warm cream, white petals and a pollen-yellow centre.
+  - sage:   brand green. 400 is the soft sage of the brand panels;
+            700+ is used for buttons and text so white/dark text stays readable.
+  - sand:   warm cream neutrals for backgrounds, borders and body text.
+  - pollen: small yellow accents (daisy centres, highlights).
+*/
 @theme inline {
-  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
+
+  --color-sage-50: #f4f7ee;
+  --color-sage-100: #e6eedb;
+  --color-sage-200: #d0e0bb;
+  --color-sage-300: #b4cd94;
+  --color-sage-400: #98b871;
+  --color-sage-500: #7b9d55;
+  --color-sage-600: #5f8140;
+  --color-sage-700: #4a6833;
+  --color-sage-800: #3a5228;
+  --color-sage-900: #2b3d1e;
+  --color-sage-950: #1b2713;
+
+  --color-sand-50: #fbf8f2;
+  --color-sand-100: #f4eee2;
+  --color-sand-200: #e9e0cd;
+  --color-sand-300: #d9cbb0;
+  --color-sand-400: #b3a488;
+  --color-sand-500: #85796a;
+  --color-sand-600: #665d51;
+  --color-sand-700: #4f483f;
+  --color-sand-800: #39342d;
+  --color-sand-900: #27231e;
+  --color-sand-950: #1a1714;
+
+  --color-pollen-300: #f6cf6b;
+  --color-pollen-400: #f0b93a;
+  --color-pollen-500: #e0a21c;
 }
 
 :root {
@@ -13,8 +49,8 @@ html {
 }
 
 body {
-  background: #fafaf9;
-  color: #1c1917;
+  background: var(--color-sand-50);
+  color: var(--color-sand-900);
 }
 
 /* Respect users who prefer less motion. */
@@ -25,4 +61,19 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Gentle sway for the decorative daisies on the landing page. */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.animate-sway {
+  animation: sway 6s ease-in-out infinite;
+  transform-origin: 50% 100%;
 }

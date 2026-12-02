@@ -26,19 +26,19 @@ export default function ProductDetailPage() {
   return (
     <div>
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
-        <Link href="/products" className="font-medium text-emerald-800 underline underline-offset-2">
+        <Link href="/products" className="font-medium text-sage-800 underline underline-offset-2">
           Products
         </Link>
-        <span className="mx-2 text-stone-400">/</span>
-        <span className="text-stone-600">{product.category_name}</span>
+        <span className="mx-2 text-sand-400">/</span>
+        <span className="text-sand-600">{product.category_name}</span>
       </nav>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <div>
-            <p className="font-medium text-emerald-800">{product.category_name}</p>
-            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{product.name}</h1>
-            <p className="mt-1 text-lg text-stone-600">{product.brand}</p>
+            <p className="font-medium text-sage-800">{product.category_name}</p>
+            <h1 className="mt-1 text-3xl font-display font-semibold tracking-tight text-balance sm:text-4xl">{product.name}</h1>
+            <p className="mt-1 text-lg text-sand-600">{product.brand}</p>
           </div>
 
           {conflicts.length > 0 && (
@@ -49,11 +49,11 @@ export default function ProductDetailPage() {
           )}
           {!product.is_active && <Alert tone="warning">This product is no longer available.</Alert>}
 
-          {product.description && <p className="text-lg text-stone-800">{product.description}</p>}
+          {product.description && <p className="text-lg text-sand-800">{product.description}</p>}
 
           <Card>
-            <h2 className="text-lg font-bold">Ingredients</h2>
-            <p className="mt-1 text-sm text-stone-600">Key ingredients are listed first.</p>
+            <h2 className="font-display text-lg font-semibold">Ingredients</h2>
+            <p className="mt-1 text-sm text-sand-600">Key ingredients are listed first.</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {product.ingredients.map((i) => {
                 const isConflict = conflicts.some((c) => c.ingredient_id === i.id);
@@ -67,14 +67,14 @@ export default function ProductDetailPage() {
                   </li>
                 );
               })}
-              {product.ingredients.length === 0 && <li className="text-stone-600">Not listed.</li>}
+              {product.ingredients.length === 0 && <li className="text-sand-600">Not listed.</li>}
             </ul>
           </Card>
 
           {product.usage_instructions && (
             <Card>
-              <h2 className="text-lg font-bold">How to use</h2>
-              <p className="mt-2 text-stone-800">{product.usage_instructions}</p>
+              <h2 className="font-display text-lg font-semibold">How to use</h2>
+              <p className="mt-2 text-sand-800">{product.usage_instructions}</p>
             </Card>
           )}
         </div>
@@ -83,17 +83,17 @@ export default function ProductDetailPage() {
           <Card>
             <dl className="space-y-3">
               <div className="flex justify-between gap-4">
-                <dt className="text-stone-600">Price</dt>
+                <dt className="text-sand-600">Price</dt>
                 <dd className="font-bold tabular-nums">{formatPrice(product.price)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-stone-600">Suits</dt>
+                <dt className="text-sand-600">Suits</dt>
                 <dd className="text-right font-medium">
                   {product.skin_types.map((s) => s.name).join(", ") || "Not specified"}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-stone-600">Used by</dt>
+                <dt className="text-sand-600">Used by</dt>
                 <dd className="font-medium">
                   {product.user_count} {product.user_count === 1 ? "person" : "people"}
                   {product.avg_rating ? ` · ★ ${product.avg_rating}` : ""}
@@ -109,7 +109,7 @@ export default function ProductDetailPage() {
               </div>
             )}
           </Card>
-          <p className="text-sm text-stone-500">Demo catalog: brands and products are fictional.</p>
+          <p className="text-sm text-sand-500">Demo catalog: brands and products are fictional.</p>
         </aside>
       </div>
 
@@ -161,8 +161,8 @@ function AddToRoutine({
   if (!routines || routines.length === 0) {
     return (
       <div>
-        <p className="text-stone-700">You don&apos;t have a routine yet.</p>
-        <Link href="/routines/new" className="mt-4 inline-block font-semibold text-emerald-800 underline">
+        <p className="text-sand-700">You don&apos;t have a routine yet.</p>
+        <Link href="/routines/new" className="mt-4 inline-block font-semibold text-sage-800 underline">
           Create your first routine
         </Link>
       </div>
@@ -197,7 +197,7 @@ function AddToRoutine({
           </option>
         ))}
       </SelectField>
-      <p className="text-sm text-stone-600">It will be added as the last step. You can reorder steps later.</p>
+      <p className="text-sm text-sand-600">It will be added as the last step. You can reorder steps later.</p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
           Cancel

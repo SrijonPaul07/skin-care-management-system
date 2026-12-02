@@ -106,25 +106,25 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
 
       <Card>
         <fieldset>
-          <legend className="text-lg font-bold">Skin type</legend>
+          <legend className="font-display text-lg font-semibold">Skin type</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.skinTypes.map((t) => (
               <label
                 key={t.id}
-                className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-emerald-600 ${
-                  skinTypeId === t.id ? "border-emerald-700 bg-emerald-50" : "border-stone-200 hover:bg-stone-50"
+                className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sage-600 ${
+                  skinTypeId === t.id ? "border-sage-700 bg-sage-50" : "border-sand-200 hover:bg-sand-50"
                 }`}
               >
                 <input
                   type="radio"
                   name="skin_type"
-                  className="mt-1 h-4 w-4 accent-emerald-700"
+                  className="mt-1 h-4 w-4 accent-sage-700"
                   checked={skinTypeId === t.id}
                   onChange={() => setSkinTypeId(t.id)}
                 />
                 <span>
                   <span className="block font-semibold">{t.name}</span>
-                  <span className="block text-sm text-stone-600">{t.description}</span>
+                  <span className="block text-sm text-sand-600">{t.description}</span>
                 </span>
               </label>
             ))}
@@ -143,9 +143,9 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
 
       <Card>
         <fieldset>
-          <legend className="text-lg font-bold">Skin concerns</legend>
-          <p className="mt-1 text-sm text-stone-600">Tick what you notice and rate how strong it is.</p>
-          <ul className="mt-4 divide-y divide-stone-100">
+          <legend className="font-display text-lg font-semibold">Skin concerns</legend>
+          <p className="mt-1 text-sm text-sand-600">Tick what you notice and rate how strong it is.</p>
+          <ul className="mt-4 divide-y divide-sand-100">
             {data.concerns.map((c) => {
               const checked = c.id in concerns;
               return (
@@ -153,13 +153,13 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
                   <label className="flex cursor-pointer items-start gap-3">
                     <input
                       type="checkbox"
-                      className="mt-1 h-4 w-4 accent-emerald-700"
+                      className="mt-1 h-4 w-4 accent-sage-700"
                       checked={checked}
                       onChange={() => toggleConcern(c.id)}
                     />
                     <span>
                       <span className="block font-semibold">{c.name}</span>
-                      <span className="block text-sm text-stone-600">{c.description}</span>
+                      <span className="block text-sm text-sand-600">{c.description}</span>
                     </span>
                   </label>
                   {checked && (
@@ -182,8 +182,8 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
 
       <Card>
         <fieldset>
-          <legend className="text-lg font-bold">Allergies and sensitivities</legend>
-          <p className="mt-1 text-sm text-stone-600">
+          <legend className="font-display text-lg font-semibold">Allergies and sensitivities</legend>
+          <p className="mt-1 text-sm text-sand-600">
             Products containing these ingredients will show a warning. {allergies.size} selected.
           </p>
           {allergies.size > 0 && (
@@ -205,7 +205,7 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
             </ul>
           )}
           <div className="mt-4 max-w-sm">
-            <label htmlFor="ingredient-search" className="block text-sm font-medium text-stone-800">
+            <label htmlFor="ingredient-search" className="block text-sm font-medium text-sand-800">
               Find an ingredient
             </label>
             <input
@@ -214,12 +214,12 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="e.g. fragrance"
-              className="mt-1.5 block min-h-11 w-full rounded-lg border border-stone-300 px-3 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30"
+              className="mt-1.5 block min-h-11 w-full rounded-lg border border-sand-300 px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30"
             />
           </div>
-          <div className="mt-3 grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-stone-200 p-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-sand-200 p-2 sm:grid-cols-2 lg:grid-cols-3">
             {filteredIngredients.map((i) => (
-              <label key={i.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-stone-50">
+              <label key={i.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-sand-50">
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-rose-700"
@@ -229,7 +229,7 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
                 <span>{i.name}</span>
               </label>
             ))}
-            {filteredIngredients.length === 0 && <p className="p-2 text-sm text-stone-600">No ingredient matches.</p>}
+            {filteredIngredients.length === 0 && <p className="p-2 text-sm text-sand-600">No ingredient matches.</p>}
           </div>
         </fieldset>
       </Card>

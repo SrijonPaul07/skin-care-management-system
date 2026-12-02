@@ -94,7 +94,7 @@ export function RoutineForm({
     <form onSubmit={handleSubmit} noValidate className="space-y-6">
       {formError && <Alert>{formError}</Alert>}
       <Card>
-        <h2 className="mb-4 text-lg font-bold">Details</h2>
+        <h2 className="mb-4 font-display text-lg font-semibold">Details</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Routine name"
@@ -120,18 +120,18 @@ export function RoutineForm({
 
       <Card>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">Steps</h2>
-          <span className="text-sm text-stone-600">{steps.length} of 20</span>
+          <h2 className="font-display text-lg font-semibold">Steps</h2>
+          <span className="text-sm text-sand-600">{steps.length} of 20</span>
         </div>
-        {steps.length === 0 && <p className="mb-4 text-stone-600">No steps yet. You can also add them later.</p>}
+        {steps.length === 0 && <p className="mb-4 text-sand-600">No steps yet. You can also add them later.</p>}
         <ol className="space-y-4">
           {steps.map((s, i) => {
             const product = products.find((p) => String(p.id) === s.product_id);
             return (
-              <li key={s.key} className="rounded-lg border border-stone-200 p-4">
+              <li key={s.key} className="rounded-lg border border-sand-200 p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 font-semibold">
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-700 text-sm text-white">{i + 1}</span>
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-sage-700 text-sm text-white">{i + 1}</span>
                     Step {i + 1}
                   </span>
                   <div className="flex gap-1">

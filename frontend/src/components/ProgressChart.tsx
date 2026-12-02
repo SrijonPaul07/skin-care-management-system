@@ -51,23 +51,23 @@ export function ProgressChart({ points }: { points: TrendPoint[] }) {
             </desc>
             {[1, 2, 3, 4, 5].map((v) => (
               <g key={v}>
-                <line x1={m.left} x2={m.left + w} y1={y(v)} y2={y(v)} stroke="#e7e5e4" />
-                <text x={m.left - 10} y={y(v)} dy="0.32em" textAnchor="end" fontSize="13" fill="#78716c">
+                <line x1={m.left} x2={m.left + w} y1={y(v)} y2={y(v)} stroke="#e9e0cd" />
+                <text x={m.left - 10} y={y(v)} dy="0.32em" textAnchor="end" fontSize="13" fill="#665d51">
                   {v}
                 </text>
               </g>
             ))}
             {points.map((p, i) =>
               i % every === 0 || i === n - 1 ? (
-                <text key={p.recorded_date} x={x(i)} y={height - 10} textAnchor="middle" fontSize="13" fill="#78716c">
+                <text key={p.recorded_date} x={x(i)} y={height - 10} textAnchor="middle" fontSize="13" fill="#665d51">
                   {formatDate(p.recorded_date, true)}
                 </text>
               ) : null,
             )}
-            <path d={line((p) => p.acne_severity)} fill="none" stroke="#e11d48" strokeWidth="2" strokeDasharray="5 4" />
-            <path d={line((p) => p.overall_score)} fill="none" stroke="#047857" strokeWidth="3" />
+            <path d={line((p) => p.acne_severity)} fill="none" stroke="#d9466f" strokeWidth="2" strokeDasharray="5 4" />
+            <path d={line((p) => p.overall_score)} fill="none" stroke="#4a6833" strokeWidth="3" />
             {points.map((p, i) => (
-              <circle key={p.recorded_date} cx={x(i)} cy={y(p.overall_score)} r="4.5" fill="#047857" stroke="#fff" strokeWidth="2">
+              <circle key={p.recorded_date} cx={x(i)} cy={y(p.overall_score)} r="4.5" fill="#4a6833" stroke="#fff" strokeWidth="2">
                 <title>
                   {formatDate(p.recorded_date)}: overall {p.overall_score}/5
                 </title>
@@ -76,9 +76,9 @@ export function ProgressChart({ points }: { points: TrendPoint[] }) {
           </svg>
         )}
       </div>
-      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-600">
+      <figcaption className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-sand-600">
         <span className="flex items-center gap-2">
-          <span className="inline-block h-1 w-6 rounded bg-emerald-700" aria-hidden="true" /> Overall condition (higher is better)
+          <span className="inline-block h-1 w-6 rounded bg-sage-700" aria-hidden="true" /> Overall condition (higher is better)
         </span>
         <span className="flex items-center gap-2">
           <span className="inline-block h-0 w-6 border-t-2 border-dashed border-rose-600" aria-hidden="true" /> Acne severity (lower is

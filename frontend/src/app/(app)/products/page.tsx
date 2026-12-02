@@ -9,7 +9,7 @@ import { useApi } from "@/lib/useApi";
 import type { Category, NamedRef, Paged, ProductSummary } from "@/types";
 
 const filterInput =
-  "block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30";
+  "block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30";
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
@@ -53,7 +53,7 @@ export default function ProductsPage() {
         description="Browse the catalog. Products with an ingredient from your allergy list are marked."
       />
 
-      <div role="search" className="mb-6 grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div role="search" className="mb-6 grid gap-3 rounded-2xl border border-sand-200 bg-white p-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
         <div>
           <label htmlFor="product-search" className="mb-1.5 block text-sm font-medium">
             Search name or brand
@@ -131,21 +131,21 @@ export default function ProductsPage() {
               <li key={p.id}>
                 <Link
                   href={`/products/${p.id}`}
-                  className="flex h-full flex-col rounded-xl border border-stone-200 bg-white p-5 hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                  className="flex h-full flex-col rounded-2xl border border-sand-200 bg-white p-5 hover:border-sage-600 focus-visible:outline-2 focus-visible:outline-sage-600"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="text-sm font-medium text-emerald-800">{p.category_name}</span>
+                    <span className="text-sm font-medium text-sage-800">{p.category_name}</span>
                     <span className="whitespace-nowrap font-semibold tabular-nums">{formatPrice(p.price)}</span>
                   </div>
-                  <h2 className="mt-1 text-lg font-bold leading-snug">{p.name}</h2>
-                  <p className="text-sm text-stone-600">{p.brand}</p>
-                  <p className="mt-3 text-sm text-stone-600">
-                    <span className="font-medium text-stone-800">Suits:</span> {p.skin_types || "Not specified"}
+                  <h2 className="mt-1 font-display text-lg font-semibold leading-snug">{p.name}</h2>
+                  <p className="text-sm text-sand-600">{p.brand}</p>
+                  <p className="mt-3 text-sm text-sand-600">
+                    <span className="font-medium text-sand-800">Suits:</span> {p.skin_types || "Not specified"}
                   </p>
                   <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
                     {p.has_allergy_conflict && <AllergyBadge />}
                     {p.user_count > 0 && (
-                      <span className="text-sm text-stone-500">
+                      <span className="text-sm text-sand-500">
                         Used by {p.user_count}
                         {p.avg_rating ? ` · ★ ${p.avg_rating}` : ""}
                       </span>

@@ -23,7 +23,7 @@ import { useApi } from "@/lib/useApi";
 import type { Category, Ingredient, NamedRef, Paged, ProductDetail, ProductSummary } from "@/types";
 
 const inputClass =
-  "block min-h-11 w-full rounded-lg border border-stone-300 bg-white px-3 text-base focus:border-emerald-600 focus:outline-2 focus:outline-emerald-600/30";
+  "block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30";
 
 interface Reference {
   categories: Category[];
@@ -121,9 +121,9 @@ export default function AdminProductsPage() {
         <EmptyState title="No products found" />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="border-b border-stone-200 text-stone-600">
+              <thead className="border-b border-sand-200 text-sand-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">Product</th>
                   <th scope="col" className="px-3 py-3 font-semibold">Category</th>
@@ -133,12 +133,12 @@ export default function AdminProductsPage() {
                   <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-sand-100">
                 {data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-3">
                       <p className="font-medium">{p.name}</p>
-                      <p className="text-stone-600">{p.brand}</p>
+                      <p className="text-sand-600">{p.brand}</p>
                     </td>
                     <td className="px-3 py-3">{p.category_name}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatPrice(p.price)}</td>
@@ -315,13 +315,13 @@ function ProductFormFields({
       <TextArea label="How to use" value={v.usage_instructions} maxLength={2000} onChange={(e) => setV({ ...v, usage_instructions: e.target.value })} />
 
       <fieldset>
-        <legend className="text-sm font-medium text-stone-800">Suitable skin types</legend>
+        <legend className="text-sm font-medium text-sand-800">Suitable skin types</legend>
         <div className="mt-2 flex flex-wrap gap-x-5">
           {reference.skinTypes.map((t) => (
             <label key={t.id} className="flex min-h-11 items-center gap-2">
               <input
                 type="checkbox"
-                className="h-4 w-4 accent-emerald-700"
+                className="h-4 w-4 accent-sage-700"
                 checked={skinTypes.has(t.id)}
                 onChange={() =>
                   setSkinTypes((s) => {
@@ -339,7 +339,7 @@ function ProductFormFields({
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm font-medium text-stone-800">Ingredients ({ingredients.size} selected)</legend>
+        <legend className="text-sm font-medium text-sand-800">Ingredients ({ingredients.size} selected)</legend>
         <input
           type="search"
           aria-label="Filter ingredients"
@@ -348,7 +348,7 @@ function ProductFormFields({
           onChange={(e) => setIngredientSearch(e.target.value)}
           className={`${inputClass} mt-2`}
         />
-        <ul className="mt-2 max-h-64 divide-y divide-stone-100 overflow-y-auto rounded-lg border border-stone-200">
+        <ul className="mt-2 max-h-64 divide-y divide-sand-100 overflow-y-auto rounded-lg border border-sand-200">
           {shownIngredients.map((i) => {
             const selected = ingredients.has(i.id);
             return (
@@ -356,7 +356,7 @@ function ProductFormFields({
                 <label className="flex flex-1 items-center gap-2">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-emerald-700"
+                    className="h-4 w-4 accent-sage-700"
                     checked={selected}
                     onChange={() =>
                       setIngredients((m) => {
@@ -370,10 +370,10 @@ function ProductFormFields({
                   {i.name}
                 </label>
                 {selected && (
-                  <label className="flex items-center gap-2 text-sm text-stone-700">
+                  <label className="flex items-center gap-2 text-sm text-sand-700">
                     <input
                       type="checkbox"
-                      className="h-4 w-4 accent-emerald-700"
+                      className="h-4 w-4 accent-sage-700"
                       checked={ingredients.get(i.id) ?? false}
                       onChange={(e) => setIngredients((m) => new Map(m).set(i.id, e.target.checked))}
                     />
@@ -387,11 +387,11 @@ function ProductFormFields({
       </fieldset>
 
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" className="h-4 w-4 accent-emerald-700" checked={v.is_active} onChange={(e) => setV({ ...v, is_active: e.target.checked })} />
+        <input type="checkbox" className="h-4 w-4 accent-sage-700" checked={v.is_active} onChange={(e) => setV({ ...v, is_active: e.target.checked })} />
         Active (visible in the catalog)
       </label>
 
-      <p className="text-sm text-stone-500">The product, its ingredients and skin types are saved together in one transaction.</p>
+      <p className="text-sm text-sand-500">The product, its ingredients and skin types are saved together in one transaction.</p>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>Cancel</Button>
         <Button type="submit" loading={busy}>{product ? "Save changes" : "Create product"}</Button>
