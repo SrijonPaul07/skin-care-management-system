@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SceneShade, SkyScene } from "@/components/Scene";
 import { ButtonLink, Card, ErrorState, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
 import {
@@ -38,21 +39,58 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-display font-semibold tracking-tight sm:text-4xl">Hello, {s.full_name.split(" ")[0]}</h1>
-          <p className="mt-2 text-sand-600">
-            {s.skin_type ? `${s.skin_type} skin` : "Skin type not set"} · {plural(s.concern_count, "concern")} ·{" "}
-            {plural(s.allergy_count, "allergy", "allergies")} listed
-          </p>
+      <section aria-labelledby="hello" className="relative isolate overflow-hidden rounded-3xl">
+        <SkyScene />
+        <SceneShade />
+        <div className="relative grid min-h-72 gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_16rem] md:items-end">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.2em] text-white/85 uppercase">Track · Care · Improve · Glow</p>
+            <h1 id="hello" className="mt-3 font-display text-4xl font-medium tracking-tight text-white sm:text-5xl">
+              Hello, {s.full_name.split(" ")[0]}
+            </h1>
+            <p className="mt-2 text-white/90">
+              {s.skin_type ? `${s.skin_type} skin` : "Skin type not set"} · {plural(s.concern_count, "concern")} ·{" "}
+              {plural(s.allergy_count, "allergy", "allergies")} listed
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link
+                href="/progress"
+                className="inline-flex min-h-11 items-center rounded-full bg-white px-5 text-sm font-semibold text-sage-900 shadow-sm hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Record today
+              </Link>
+              <Link
+                href="/appointments"
+                className="inline-flex min-h-11 items-center rounded-full bg-white/15 px-5 text-sm font-semibold text-white ring-1 ring-white/50 backdrop-blur-md hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Book a consultation
+              </Link>
+            </div>
+          </div>
+          <div className="rounded-3xl bg-sage-950/25 p-5 text-white ring-1 ring-white/40 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">Latest skin score</p>
+              <Link href="/progress" className="text-xs font-semibold text-white/90 underline underline-offset-2">
+                See progress
+              </Link>
+            </div>
+            {s.last_overall_score ? (
+              <>
+                <p className="mt-2 font-display text-5xl font-medium tabular-nums">
+                  {s.last_overall_score}
+                  <span className="text-xl text-white/75">/5</span>
+                </p>
+                <p className="mt-2 inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-sage-900">
+                  {SCORE_LABELS[s.last_overall_score]}
+                </p>
+                <p className="mt-2 text-xs text-white/85">Recorded {formatDate(s.last_progress_date)}</p>
+              </>
+            ) : (
+              <p className="mt-2 text-white/90">No records yet.</p>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <ButtonLink href="/progress">Record today</ButtonLink>
-          <ButtonLink href="/appointments" variant="secondary">
-            Book a consultation
-          </ButtonLink>
-        </div>
-      </div>
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="md:col-span-1">
@@ -106,22 +144,10 @@ export default function DashboardPage() {
             </Link>
           </Card>
           <Card>
-            <p className="text-sm text-sand-600">Latest skin score</p>
-            {s.last_overall_score ? (
-              <>
-                <p className="mt-1 text-4xl font-display font-semibold tabular-nums">
-                  {s.last_overall_score}
-                  <span className="text-lg font-semibold text-sand-400">/5</span>
-                </p>
-                <p className="text-sm text-sand-600">
-                  {SCORE_LABELS[s.last_overall_score]} · {formatDate(s.last_progress_date)}
-                </p>
-              </>
-            ) : (
-              <p className="mt-2 text-sand-600">No records yet.</p>
-            )}
-            <Link href="/progress" className="mt-3 inline-block text-sm font-semibold text-sage-800 underline underline-offset-2">
-              See progress
+            <p className="text-sm text-sand-600">Active routines</p>
+            <p className="mt-1 text-4xl font-display font-semibold tabular-nums">{s.active_routine_count}</p>
+            <Link href="/routines" className="mt-3 inline-block text-sm font-semibold text-sage-800 underline underline-offset-2">
+              Open routines
             </Link>
           </Card>
           <Card className="sm:col-span-2">

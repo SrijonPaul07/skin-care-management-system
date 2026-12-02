@@ -1,31 +1,30 @@
 import { Logo } from "./AppShell";
-import { DaisyCloseUp } from "./LandingArt";
+import { SceneShade, SkyScene } from "./Scene";
 
-/** Login/register layout: daisy artwork on the left, the form on the right. */
+/** Login/register layout: the daisy-field scene behind a white form card. */
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-screen bg-sand-50 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <div className="relative hidden overflow-hidden lg:block">
-        <DaisyCloseUp />
-        <div className="absolute left-10 top-8">
-          <Logo />
+    <div className="relative isolate flex min-h-screen flex-col">
+      <SkyScene className="fixed inset-0 -z-10" />
+      <div className="fixed inset-0 -z-10">
+        <SceneShade />
+      </div>
+      <header className="mx-auto flex h-20 w-full max-w-6xl items-center px-4 sm:h-24 sm:px-6">
+        <Logo light />
+      </header>
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="hidden lg:block">
+          <p className="text-xs font-semibold tracking-[0.2em] text-white/85 uppercase">Track · Care · Improve · Glow</p>
+          <p className="mt-4 max-w-md font-display text-6xl leading-[1.02] font-medium tracking-tight text-white">
+            Your skin, your routine, your notes.
+          </p>
         </div>
-        <p className="absolute bottom-10 left-10 max-w-xs font-display text-3xl leading-tight font-medium text-sage-950">
-          Your skin, your routine, your notes.
-        </p>
-      </div>
-      <div className="flex flex-col">
-        <header className="flex h-20 items-center px-4 sm:px-8 lg:hidden">
-          <Logo />
-        </header>
-        <main className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center">
-          <div className="w-full max-w-md rounded-3xl border border-sand-200 bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="font-display text-4xl font-medium tracking-tight">{title}</h1>
-            <p className="mt-2 text-sand-600">{subtitle}</p>
-            <div className="mt-6">{children}</div>
-          </div>
-        </main>
-      </div>
+        <div className="w-full rounded-3xl bg-white/95 p-6 shadow-2xl shadow-sage-950/30 ring-1 ring-white/60 backdrop-blur-xl sm:p-8">
+          <h1 className="font-display text-4xl font-medium tracking-tight">{title}</h1>
+          <p className="mt-2 text-sand-600">{subtitle}</p>
+          <div className="mt-6">{children}</div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { DaisyMark } from "./Daisy";
+import { SkyScene } from "./Scene";
 import { Loading } from "./ui";
 
 const userLinks = [
@@ -86,40 +87,64 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
     router.replace("/login");
   }
 
+  const glass = "bg-white/15 ring-1 ring-white/35 backdrop-blur-md";
+  const switchHref = pathname.startsWith("/admin") ? "/products" : "/admin";
+  const switchLabel = pathname.startsWith("/admin") ? "View catalog" : "Admin panel";
+
   return (
-    <div className="flex min-h-screen flex-col bg-sand-50">
+    <div className="relative isolate flex min-h-screen flex-col">
+      <SkyScene className="fixed inset-0 -z-10" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-sand-200 bg-sand-50/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Logo />
-          <div className="hidden items-center gap-3 lg:flex">
+      <header className="relative z-30">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:h-24 sm:px-6">
+          <Logo light />
+          <nav aria-label="Main" className="hidden xl:block">
+            <ul className={`flex items-center gap-0.5 rounded-full p-1 ${glass}`}>
+              {links.map((l) => (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    aria-current={isActive(pathname, l.href) ? "page" : undefined}
+                    className="block whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white aria-[current=page]:bg-white aria-[current=page]:text-sage-900 aria-[current=page]:shadow-sm"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="hidden items-center gap-2 xl:flex">
             {user.role === "ADMIN" && (
               <Link
-                href={pathname.startsWith("/admin") ? "/products" : "/admin"}
-                className="rounded-full px-4 py-2 text-sm font-semibold text-sage-800 hover:bg-sage-100"
+                href={switchHref}
+                className={`rounded-full px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-white ${glass}`}
               >
-                {pathname.startsWith("/admin") ? "View catalog" : "Admin panel"}
+                {switchLabel}
               </Link>
             )}
-            <span className="max-w-48 truncate text-sm text-sand-600" title={user.email}>
-              {user.full_name}
+            <span
+              title={`${user.full_name} (${user.email})`}
+              className={`grid h-11 w-11 place-items-center rounded-full font-display text-lg font-semibold text-white ${glass}`}
+            >
+              <span aria-hidden="true">{user.full_name.trim().charAt(0).toUpperCase()}</span>
+              <span className="sr-only">Signed in as {user.full_name}</span>
             </span>
             <button
               type="button"
               onClick={handleLogout}
-              className="min-h-11 rounded-full border border-sand-300 bg-white px-5 text-sm font-semibold hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-sage-600"
+              className="min-h-11 rounded-full bg-white px-5 text-sm font-semibold text-sage-900 shadow-sm hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Log out
             </button>
           </div>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-sand-300 bg-white lg:hidden"
+            className={`grid h-11 w-11 place-items-center rounded-full text-white xl:hidden ${glass}`}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             onClick={() => setMenuOpenOn(menuOpen ? null : pathname)}
@@ -130,30 +155,19 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
             </span>
           </button>
         </div>
-        <nav aria-label="Main" className="mx-auto hidden max-w-6xl px-4 sm:px-6 lg:block">
-          <ul className="-mb-px flex gap-1 overflow-x-auto">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  aria-current={isActive(pathname, l.href) ? "page" : undefined}
-                  className="block whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-sand-600 hover:text-sand-950 aria-[current=page]:border-sage-700 aria-[current=page]:text-sage-800"
-                >
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
         {menuOpen && (
-          <nav id="mobile-nav" aria-label="Main" className="border-t border-sand-200 bg-sand-50 px-4 pb-4 lg:hidden">
-            <ul className="py-2">
+          <nav
+            id="mobile-nav"
+            aria-label="Main"
+            className="mx-3 mb-4 rounded-3xl bg-white p-3 shadow-xl sm:mx-6 xl:hidden"
+          >
+            <ul>
               {links.map((l) => (
                 <li key={l.href}>
                   <Link
                     href={l.href}
                     aria-current={isActive(pathname, l.href) ? "page" : undefined}
-                    className="block rounded-lg px-3 py-3 font-medium text-sand-700 aria-[current=page]:bg-sage-50 aria-[current=page]:text-sage-800"
+                    className="block rounded-2xl px-4 py-3 font-medium text-sand-700 aria-[current=page]:bg-sage-50 aria-[current=page]:text-sage-800"
                   >
                     {l.label}
                   </Link>
@@ -161,16 +175,13 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
               ))}
               {user.role === "ADMIN" && (
                 <li>
-                  <Link
-                    href={pathname.startsWith("/admin") ? "/products" : "/admin"}
-                    className="block rounded-lg px-3 py-3 font-semibold text-sage-800"
-                  >
-                    {pathname.startsWith("/admin") ? "View catalog" : "Admin panel"}
+                  <Link href={switchHref} className="block rounded-2xl px-4 py-3 font-semibold text-sage-800">
+                    {switchLabel}
                   </Link>
                 </li>
               )}
             </ul>
-            <div className="flex items-center justify-between gap-3 border-t border-sand-200 pt-3">
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-sand-200 px-1 pt-3">
               <span className="truncate text-sm text-sand-600">{user.email}</span>
               <button
                 type="button"
@@ -183,8 +194,10 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
           </nav>
         )}
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        {children}
+      <main id="main" className="relative mx-auto mb-8 w-full max-w-6xl flex-1 px-3 sm:px-6">
+        <div className="rounded-[2rem] bg-sand-50/85 p-4 shadow-2xl ring-1 shadow-sage-950/25 ring-white/60 backdrop-blur-2xl sm:p-8">
+          {children}
+        </div>
       </main>
       <SiteFooter />
     </div>
@@ -193,11 +206,15 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
 
 export function SiteFooter() {
   return (
-    <footer className="bg-sage-100">
-      <div className="mx-auto flex max-w-6xl items-start gap-3 px-4 py-6 text-sm text-sage-900 sm:px-6">
-        <DaisyMark size={18} color="#7b9d55" />
-        <p>SkinCare MS records what you report and gives general information only. It does not diagnose or
-        treat any condition. For persistent or severe skin problems, see a dermatologist.</p>
+    <footer className="relative">
+      <div className="mx-auto max-w-6xl px-3 pb-6 sm:px-6">
+        <div className="flex items-start gap-3 rounded-3xl bg-white/75 px-5 py-4 text-sm text-sage-950 ring-1 ring-white/60 backdrop-blur-md">
+          <DaisyMark size={18} color="#7b9d55" />
+          <p>
+            SkinCare MS records what you report and gives general information only. It does not diagnose or treat any
+            condition. For persistent or severe skin problems, see a dermatologist.
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -8,12 +8,14 @@ export function Daisy({
   petalColor = "#ffffff",
   centerColor = "#f0b93a",
   className = "",
+  style,
 }: {
   size?: number;
   petals?: number;
   petalColor?: string;
   centerColor?: string;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const list = Array.from({ length: petals }, (_, i) => (360 / petals) * i);
   return (
@@ -22,6 +24,7 @@ export function Daisy({
       height={size}
       viewBox="-50 -50 100 100"
       className={className}
+      style={style}
       aria-hidden="true"
       focusable="false"
     >
