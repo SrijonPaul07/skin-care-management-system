@@ -38,15 +38,21 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   }
 
   let json: { success?: boolean; message?: string; data?: T; error?: unknown } = {};
+  let isJson = true;
   try {
     json = await res.json();
   } catch {
-    // Non-JSON reply, e.g. the API is starting up after sleeping on Render.
+    // Not JSON: the Express API did not answer (it is not running, or it is
+    // still waking up on Render's free tier) and the proxy replied instead.
+    isJson = false;
   }
 
   if (!res.ok || json.success === false) {
-    const fallback =
-      res.status >= 500 || res.status === 0
+    const fallback = !isJson && res.status >= 500
+      ? process.env.NODE_ENV === "development"
+        ? "Cannot reach the API server. Start the backend (cd backend, then npm run dev) and try again."
+        : "Cannot reach the server right now. It may be waking up; please try again in a minute."
+      : res.status >= 500
         ? "The server had a problem. Please try again in a moment."
         : "Request failed.";
     const fields =

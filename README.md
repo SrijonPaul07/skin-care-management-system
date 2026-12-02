@@ -61,6 +61,10 @@ npm run dev                 # open http://localhost:3000
 npm test                    # frontend tests
 ```
 
+**Shortcut:** from the project root, `npm install` once, then `npm run dev` starts
+the API and the website together. Both must be running: if only the website runs,
+pages show "Cannot reach the API server".
+
 The browser only talks to the Next.js site. Requests to `/api/*` are forwarded to
 the Express API (see `frontend/next.config.ts`), so the login cookie is httpOnly and
 first-party, both locally and when deployed.
