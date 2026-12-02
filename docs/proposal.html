@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCMS Project Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  work: an academic proposal to defend in front of a DBMS teacher
+   IDEA   a skin-care product label: clean blocks, ingredient-list precision
+   PICTURE the schema map: 17 tables grouped in four coloured zones with their links
+   COLOUR white, emerald #00a86b, pale pink #ffd6e0, black ink; night #04140d
+   TYPE   Schibsted Grotesk 800 for headings, 400/500 for text
+   LAYOUT title and verdict on top, schema map full width, then sections in one column with wide tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111614,#e9f3ee);--mute:light-dark(#4d5a55,#a6b8b0);--em:light-dark(#00a86b,#2fd394);--emd:light-dark(#00704a,#2fd394);--pink:light-dark(#ffd6e0,#3a1f28);--pinkink:light-dark(#7a2440,#ffc2d1);--line:light-dark(#dfe6e2,#1d3a2e);--soft:light-dark(#f2faf6,#0a2219);--code:light-dark(#f6f7f6,#0b1d16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+.top{background:var(--em);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:end}
+.top p{font-size:18px;max-width:60ch;margin-top:14px}
+.label{background:#fff;color:#111614;border-radius:6px;padding:18px 20px;font-size:15px}
+.label b{display:block;font-size:15px;border-bottom:3px solid #111614;padding-bottom:6px;margin-bottom:6px}
+.label div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #cfd8d3;padding:4px 0}
+.label div span:last-child{font-weight:700;white-space:nowrap}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:500}
+nav a:hover,nav a:focus-visible{background:var(--soft);outline:2px solid var(--em)}
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.zone{border-radius:8px;padding:14px;background:var(--soft);border:1px solid var(--line)}
+.zone.p{background:var(--pink);border-color:transparent}
+.zone h3{font-size:16px}
+.zone small{display:block;color:var(--mute);font-size:13px;margin-bottom:10px}
+.zone.p small{color:var(--pinkink)}
+.t{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 9px;margin-bottom:6px;font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:8px}
+.t i{font-style:normal;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.t.new{border:2px solid var(--em)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:4px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.links b{color:var(--ink);font-weight:700;white-space:nowrap}
+.key{font-size:13.5px;color:var(--mute);margin-top:10px}
+.key span{display:inline-block;width:12px;height:12px;border:2px solid var(--em);border-radius:3px;vertical-align:-1px;margin-right:4px}
+section{border-top:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.box{border-radius:8px;padding:16px 18px;background:var(--soft)}
+.box.p{background:var(--pink)}
+.box.p h3{color:var(--pinkink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+td code,li code,p code{font-size:13.5px;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.fix td:first-child{font-weight:700;color:var(--pinkink)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;line-height:1.5;margin:0}
+.q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.qa{border-left:3px solid var(--em);padding:2px 0 2px 14px}
+.qa h3{font-size:16.5px}
+.qa p{font-size:15.5px;color:var(--mute);margin:0}
+.copy{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;margin-bottom:8px}
+.copy:focus-visible{outline:2px solid var(--em)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.steps div{border-top:4px solid var(--em);padding-top:10px}
+.steps b{display:block;font-size:15px}
+.steps span{font-size:14.5px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.top .wrap,.cols,.q{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.map,.steps{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Skin Care Management System: a normalized PostgreSQL database with a working web app</h1>
+      <p>A DBMS course project. The database does the real work: 17 tables in 3NF, rules enforced by constraints and triggers, multi-step actions in transactions, and real SQL in the API. A Next.js frontend and an Express API show every feature working.</p>
+    </div>
+    <div class="label" aria-label="Project facts">
+      <b>Project facts</b>
+      <div><span>Database</span><span>PostgreSQL 16</span></div>
+      <div><span>Tables</span><span>17 (3NF)</span></div>
+      <div><span>Views / functions / triggers</span><span>3 / 2 / 3</span></div>
+      <div><span>Roles</span><span>User, Admin</span></div>
+      <div><span>Backend</span><span>Express (TS) + raw SQL</span></div>
+      <div><span>Frontend</span><span>Next.js + Tailwind</span></div>
+      <div><span>Running cost</span><span>$0 (free tiers)</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#schema">Schema</a><a href="#problem">Problem</a><a href="#scope">Scope</a><a href="#modules">Modules</a><a href="#changes">Design fixes</a><a href="#normal">Normalization</a><a href="#concepts">DBMS concepts</a><a href="#sql">Key SQL</a><a href="#stack">Tech stack</a><a href="#viva">Viva questions</a><a href="#plan">Plan</a>
+</nav>
+
+<section class="band" id="schema" style="border-top:0">
+  <div class="wrap">
+    <h2>The schema: 17 tables in four groups</h2>
+    <p>Every table belongs to one group. Arrows in the list below show the foreign keys. The tables with a green border are additions to the original draft, made so the design holds up in a viva.</p>
+    <div class="map" id="map"></div>
+    <div class="links" id="links"></div>
+    <p class="key"><span></span>Added to the original draft for normalization and integrity</p>
+  </div>
+</section>
+
+<section class="band" id="problem">
+  <div class="wrap cols">
+    <div>
+      <h2>Problem</h2>
+      <p>People who follow a skin-care routine track it on paper, in notes apps or not at all. They forget which product caused a reaction, and they cannot see whether their skin is improving. Small clinics take appointment requests over the phone with no record.</p>
+      <p>This scattered, repeated, unchecked data is what a relational database is designed to fix.</p>
+    </div>
+    <div>
+      <h2>Objectives</h2>
+      <ul>
+        <li>Design a relational schema in 3NF with every business rule enforced inside the database.</li>
+        <li>Use real SQL: joins, aggregates, views, functions, triggers and transactions.</li>
+        <li>Warn users when a product contains an ingredient they are allergic to. This is the project's main feature.</li>
+        <li>Give users and an admin a working web app built on the database.</li>
+        <li>Deploy it at no cost and document it so it can be rebuilt from an empty database.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="scope">
+  <div class="wrap cols">
+    <div class="box">
+      <h3>In scope</h3>
+      <ul>
+        <li>Register and log in with two roles (User, Admin)</li>
+        <li>Skin profile, concerns and ingredient allergies</li>
+        <li>Product catalog with ingredients and suitable skin types</li>
+        <li>Personal product cabinet and step-ordered routines</li>
+        <li>Progress records with a history chart</li>
+        <li>Appointment requests with admin status control</li>
+        <li>Dashboards, search and filters, audit log</li>
+      </ul>
+    </div>
+    <div class="box p">
+      <h3>Out of scope, on purpose</h3>
+      <ul>
+        <li>Diagnosis, prescriptions or any medical claims. The app records what users report and suggests seeing a dermatologist.</li>
+        <li>AI or image analysis. This is a DBMS project.</li>
+        <li>Payments, online shop, email or SMS.</li>
+        <li>Dermatologist accounts and multiple clinics (future work).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="modules">
+  <div class="wrap">
+    <h2>Ten modules, each tied to its tables</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Module</th><th>What it does</th><th>Tables</th></tr></thead>
+      <tbody id="mods"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="changes">
+  <div class="wrap">
+    <h2>Seven fixes to the draft that close the gaps an examiner would find</h2>
+    <p>The original PRD had a few weak points. Each one below is a question you could be asked in a viva, followed by the change that answers it.</p>
+    <div class="scroll"><table class="stack fix">
+      <thead><tr><th>Weak point in draft</th><th>Why it fails</th><th>Final design</th></tr></thead>
+      <tbody id="fixes"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="normal">
+  <div class="wrap">
+    <h2>Normalization, shown on one real example</h2>
+    <p>The draft kept a product row like this. Below it, each normal form fixes one problem.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Step</th><th>Table(s)</th><th>Problem removed</th></tr></thead>
+      <tbody>
+        <tr><td><b>Unnormalized</b></td><td><code>products(id, name, category_name, key_ingredients = 'Niacinamide, Zinc, Glycerin', suitable_skin_types = 'Oily, Combination')</code></td><td>Lists in a single cell. You cannot query "every product containing Zinc" reliably.</td></tr>
+        <tr><td><b>1NF</b></td><td><code>product_ingredients(product_id, ingredient_id)</code>, <code>product_skin_types(product_id, skin_type_id)</code></td><td>One value per cell. Every product–ingredient pair is a separate row.</td></tr>
+        <tr><td><b>2NF</b></td><td>Composite key <code>(product_id, ingredient_id)</code> holds only attributes that depend on both, such as <code>is_key_ingredient</code></td><td>No partial dependency. Ingredient name lives in <code>ingredients</code>, not in the link table.</td></tr>
+        <tr><td><b>3NF</b></td><td><code>products(category_id)</code> → <code>product_categories(name)</code></td><td>No transitive dependency. A category name is stored once, so renaming it updates every product.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="concepts">
+  <div class="wrap">
+    <h2>Every DBMS topic from the syllabus, and where it appears</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Concept</th><th>Where it is used in SCMS</th></tr></thead>
+      <tbody id="concs"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="sql">
+  <div class="wrap">
+    <h2>Four queries that show the database doing real work</h2>
+    <button class="copy" id="copyBtn" type="button">Copy all SQL</button>
+    <pre id="sqlBox"></pre>
+  </div>
+</section>
+
+<section class="band" id="stack">
+  <div class="wrap">
+    <h2>Tech stack: simple, free, and keeps the SQL visible</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Layer</th><th>Choice</th><th>Why this and not something else</th></tr></thead>
+      <tbody id="stk"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" id="viva">
+  <div class="wrap">
+    <h2>Questions sir is likely to ask, with answers</h2>
+    <div class="q" id="qa"></div>
+  </div>
+</section>
+
+<section class="band" id="plan">
+  <div class="wrap">
+    <h2>Build plan and deliverables</h2>
+    <div class="steps" id="steps"></div>
+    <p style="margin-top:22px"><b>Deliverables:</b> ER diagram, relational schema, normalization write-up, numbered SQL migrations, seed data, views/functions/triggers file, source code on GitHub, deployed app link, and a report with query outputs and screenshots.</p>
+    <p class="note">Demo data such as products and ingredients is fictional and does not represent real brands.</p>
+  </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const zones=[
+ {n:'People',d:'Who uses the system',p:false,t:[['users','PK id'],['skin_types','lookup',1],['skin_profiles','1:1 user'],['skin_concerns','lookup'],['user_skin_concerns','M:N'],['user_allergies','M:N',1]]},
+ {n:'Catalog',d:'What products exist',p:true,t:[['product_categories','lookup'],['products','PK id'],['ingredients','lookup',1],['product_ingredients','M:N',1],['product_skin_types','M:N',1]]},
+ {n:'Personal care',d:'What each user does',p:false,t:[['user_products','M:N'],['routines','1:N user'],['routine_products','M:N + order'],['progress_records','1:N user']]},
+ {n:'Operations',d:'Clinic and system',p:true,t:[['appointments','1:N user'],['audit_logs','JSONB']]}
+];
+document.getElementById('map').innerHTML=zones.map(z=>`<div class="zone${z.p?' p':''}"><h3>${esc(z.n)}</h3><small>${esc(z.d)}</small>${z.t.map(t=>`<div class="t${t[2]?' new':''}">${esc(t[0])}<i>${esc(t[1])}</i></div>`).join('')}</div>`).join('');
+
+const links=[['users → skin_profiles','one to one'],['skin_profiles → skin_types','many to one'],['users ↔ skin_concerns','via user_skin_concerns'],['users ↔ ingredients','via user_allergies'],['products → product_categories','many to one'],['products ↔ ingredients','via product_ingredients'],['products ↔ skin_types','via product_skin_types'],['users ↔ products','via user_products'],['routines ↔ products','via routine_products'],['users → routines, progress, appointments','one to many']];
+document.getElementById('links').innerHTML=links.map(l=>`<div><b>${esc(l[0])}</b> ${esc(l[1])}</div>`).join('');
+
+const mods=[
+ ['Authentication','Register, log in, log out. bcrypt-hashed passwords, JWT tokens, role checks on every protected endpoint.','users'],
+ ['Skin profile','One profile per user: skin type, concerns with severity 1–5, notes.','skin_profiles, skin_types, user_skin_concerns'],
+ ['Allergies','User picks ingredients they react to. Used for warnings everywhere a product appears.','user_allergies, ingredients'],
+ ['Product catalog','Admin adds, edits and deactivates products. Users search by name or brand and filter by category or skin type.','products, product_categories, product_ingredients, product_skin_types'],
+ ['Product cabinet','Products a user owns: dates, frequency, status, rating 1–5.','user_products'],
+ ['Routines','Morning, night or weekly routines with ordered steps. Saved in one transaction. Steps can be reordered.','routines, routine_products'],
+ ['Progress','Self-reported scores (acne, dryness, oiliness, redness, overall) over time, shown as a chart.','progress_records'],
+ ['Appointments','User requests a slot. Admin confirms, completes or cancels. No double booking.','appointments'],
+ ['Dashboards','User: active routine, products, next appointment. Admin: counts, pending appointments, top products. All built with aggregate SQL and views.','views over all tables'],
+ ['Audit log','Login, profile edit, product change and appointment status change are written by triggers and the API.','audit_logs']
+];
+document.getElementById('mods').innerHTML=mods.map(m=>`<tr><td><b>${esc(m[0])}</b></td><td>${esc(m[1])}</td><td><code>${esc(m[2])}</code></td></tr>`).join('');
+
+const fixes=[
+ ['key_ingredients as TEXT','A comma-separated list breaks 1NF. Allergy checks would need LIKE searches that give wrong matches.','ingredients + product_ingredients (M:N)'],
+ ['suitable_skin_types as TEXT','Same 1NF problem. You cannot filter products by skin type with a join.','skin_types + product_skin_types (M:N)'],
+ ['Allergies as free text','The database cannot use it for anything, so the allergy warning feature is impossible.','user_allergies(user_id, ingredient_id)'],
+ ['skin_type, role, status as free VARCHAR','Any typo like "Oilyy" or "DONE" gets stored.','Lookup table for skin type; CHECK (… IN (…)) for role and status columns'],
+ ['No double-booking rule','Two users can book the same date and time.','Partial unique index on (date, time) WHERE status <> \'CANCELLED\''],
+ ['No date checks','end_date before start_date, or appointments in the past, can be saved.','CHECK (end_date >= start_date); trigger rejects past appointment dates'],
+ ['Only one trigger, no functions','Leaves out a syllabus topic examiners check for.','fn_allergy_conflicts(), fn_user_skin_score_trend(), audit trigger on appointment status']
+];
+document.getElementById('fixes').innerHTML=fixes.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td><code>${esc(f[2])}</code></td></tr>`).join('');
+
+const concs=[
+ ['Primary and foreign keys','BIGSERIAL id on every table; 20+ foreign keys with ON DELETE rules chosen per table'],
+ ['UNIQUE and composite keys','users.email; (user_id, concern_id); (routine_id, step_order); (product_id, ingredient_id)'],
+ ['CHECK constraints','Ratings and severities 1–5; role IN (\'USER\',\'ADMIN\'); status lists; end_date >= start_date; price >= 0'],
+ ['1:1, 1:N, M:N relationships','user–skin_profile; user–routines; routines–products, products–ingredients, users–ingredients'],
+ ['Normalization to 3NF','Lists split into link tables; category and skin-type names stored once'],
+ ['Indexes','B-tree on emails, foreign keys, (user_id, recorded_date); partial unique index for appointment slots; EXPLAIN shown before and after'],
+ ['Views','vw_product_catalog, vw_user_dashboard, vw_admin_stats'],
+ ['Functions','fn_allergy_conflicts(user, product) returns the clashing ingredients; fn_user_skin_score_trend(user)'],
+ ['Triggers','updated_at auto-update; audit row on appointment status change; reject past appointment dates'],
+ ['Transactions','Create routine and its steps; reorder steps; mark appointment completed and write audit. BEGIN … COMMIT or ROLLBACK'],
+ ['Joins and aggregates','INNER and LEFT JOIN, GROUP BY, HAVING, COUNT(DISTINCT), AVG, window function RANK()'],
+ ['Soft delete','is_active on products and categories so history stays valid'],
+ ['Security','Parameterized queries ($1, $2) everywhere, so SQL injection is not possible']
+];
+document.getElementById('concs').innerHTML=concs.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td></tr>`).join('');
+
+const sql=`-- 1. Allergy warning: which ingredients in this product is the user allergic to?
+CREATE FUNCTION fn_allergy_conflicts(p_user BIGINT, p_product BIGINT)
+RETURNS TABLE(ingredient TEXT) AS $$
+  SELECT i.name
+  FROM product_ingredients pi
+  JOIN user_allergies ua ON ua.ingredient_id = pi.ingredient_id
+  JOIN ingredients i     ON i.id = pi.ingredient_id
+  WHERE pi.product_id = p_product AND ua.user_id = p_user;
+$$ LANGUAGE sql STABLE;
+
+-- 2. Safe suggestions: active products for my skin type with no allergens
+SELECT p.id, p.name, c.name AS category
+FROM products p
+JOIN product_categories c  ON c.id = p.category_id
+JOIN product_skin_types pst ON pst.product_id = p.id
+JOIN skin_profiles sp       ON sp.skin_type_id = pst.skin_type_id
+WHERE sp.user_id = $1 AND p.is_active
+  AND NOT EXISTS (
+    SELECT 1 FROM product_ingredients pi
+    JOIN user_allergies ua ON ua.ingredient_id = pi.ingredient_id
+    WHERE pi.product_id = p.id AND ua.user_id = $1)
+ORDER BY c.name, p.name;
+
+-- 3. Most-used products, ranked inside each category
+SELECT c.name AS category, p.name,
+       COUNT(DISTINCT up.user_id) AS users,
+       ROUND(AVG(up.rating), 1)   AS avg_rating,
+       RANK() OVER (PARTITION BY c.id
+                    ORDER BY COUNT(DISTINCT up.user_id) DESC) AS rank_in_category
+FROM products p
+JOIN product_categories c ON c.id = p.category_id
+LEFT JOIN user_products up ON up.product_id = p.id
+GROUP BY c.id, c.name, p.id, p.name
+HAVING COUNT(up.id) > 0;
+
+-- 4. Transaction: create a routine with its steps, all or nothing
+BEGIN;
+INSERT INTO routines (user_id, name, routine_type)
+VALUES ($1, 'Morning', 'MORNING') RETURNING id;          -- gives :rid
+INSERT INTO routine_products (routine_id, product_id, step_order)
+VALUES (:rid, 4, 1), (:rid, 9, 2), (:rid, 12, 3);
+COMMIT;   -- on any error (bad product, duplicate step): ROLLBACK`;
+const box=document.getElementById('sqlBox');box.textContent=sql;
+const btn=document.getElementById('copyBtn');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sql);btn.textContent='Copied'}catch(e){btn.textContent='Select the text to copy'}setTimeout(()=>btn.textContent='Copy all SQL',2000)});
+
+const stk=[
+ ['Database','PostgreSQL 16: local for development, Supabase free tier when deployed','Full SQL support: CHECK, partial indexes, JSONB, window functions, PL/pgSQL triggers. MySQL lacks partial indexes.'],
+ ['Backend','Node.js + Express + TypeScript, pg driver','No ORM, so every query is plain SQL you can show and explain. Layers: routes → controllers → services → repositories (SQL).'],
+ ['Auth','bcrypt + JWT','Standard and free. Passwords are never stored in plain text.'],
+ ['Frontend','Next.js (App Router) + TypeScript + Tailwind CSS','File-based routing gives one page per module. Tailwind keeps styling quick and consistent. Chart.js draws progress history. Next.js only renders pages: all data goes through the Express API, so every SQL query lives in one place.'],
+ ['Hosting','Vercel (Next.js), Render (Express), Supabase (PostgreSQL), GitHub (code)','All have free tiers, and Vercel is built for Next.js. Render sleeps after 15 minutes idle, so the first request after a pause is slow.'],
+ ['Tooling','pgAdmin, dbdiagram.io, Jest + Supertest','View data, draw the ER diagram, test the API and constraints.']
+];
+document.getElementById('stk').innerHTML=stk.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('');
+
+const qa=[
+ ['Why is this a DBMS project and not just a website?','The rules live in the database: constraints, triggers, functions and views. Even if the app had a bug, the database would still reject bad data such as a rating of 7, a double booking or a duplicate routine step.'],
+ ['Why PostgreSQL and not MySQL or MongoDB?','The data is relational with many M:N links, so a document store does not fit. PostgreSQL has partial unique indexes, which the double-booking rule needs, and stronger CHECK and trigger support.'],
+ ['Which table is in 1NF but would fail 2NF if done wrong?','product_ingredients. Its key is (product_id, ingredient_id). If it also stored ingredient_name, that would depend on only part of the key, which breaks 2NF.'],
+ ['Why soft delete products?','user_products and routine_products reference them. Deleting a product would break history or cascade and remove user data. is_active hides it instead.'],
+ ['Where do you use a transaction, and what happens if a step fails?','When creating a routine with its steps. If one insert fails, for example a duplicate step_order, ROLLBACK removes the routine too, so no half-saved routine remains.'],
+ ['How do you stop SQL injection?','Every query uses placeholders ($1, $2) with the pg driver. User input is never joined into SQL text.'],
+ ['What does the index on (user_id, recorded_date) do?','The progress chart filters by user and sorts by date. The composite index serves both, and EXPLAIN shows an Index Scan instead of a Seq Scan.'],
+ ['Is the app giving medical advice?','No. It only stores what the user reports, warns about ingredients the user listed, and recommends seeing a dermatologist for persistent problems.'],
+ ['What is the difference between a view and a table here?','vw_admin_stats stores no data. It is a saved query that runs on the real tables each time, so the dashboard is always current.'],
+ ['Next.js can run server code. Why a separate Express backend?','To keep the layers clear for a DBMS project: Next.js is the presentation layer, Express is the API layer, and only Express talks to PostgreSQL. All SQL sits in one repository layer that is easy to show and review.']
+];
+document.getElementById('qa').innerHTML=qa.map(q=>`<div class="qa"><h3>${esc(q[0])}</h3><p>${esc(q[1])}</p></div>`).join('');
+
+const steps=[
+ ['Week 1–2: Design','ER diagram, normalization, schema review with sir'],
+ ['Week 3: Database','Migrations, constraints, indexes, views, functions, triggers, seed data'],
+ ['Week 4–6: App','Auth, user modules, admin modules, connected to the SQL'],
+ ['Week 7–8: Finish','Tests, deployment, report, viva practice']
+];
+document.getElementById('steps').innerHTML=steps.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('');
+}
+</script>
+</body>
+</html>
