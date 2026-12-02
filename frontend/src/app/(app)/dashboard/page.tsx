@@ -1,0 +1,232 @@
+"use client";
+
+import Link from "next/link";
+import { ButtonLink, Card, ErrorState, Loading } from "@/components/ui";
+import { api } from "@/lib/api";
+import {
+  APPOINTMENT_STATUS_LABELS,
+  formatDate,
+  formatPrice,
+  formatTime,
+  plural,
+  ROUTINE_TYPE_LABELS,
+  SCORE_LABELS,
+} from "@/lib/format";
+import { useApi } from "@/lib/useApi";
+import type { DashboardData, Recommended } from "@/types";
+
+export default function DashboardPage() {
+  const { data, loading, error, reload } = useApi(() =>
+    Promise.all([api.get<DashboardData>("/dashboard"), api.get<Recommended[]>("/products/recommended")]),
+  );
+
+  if (loading) return <Loading />;
+  if (error || !data) return <ErrorState message={error ?? "No data"} onRetry={reload} />;
+
+  const [{ summary: s, routines }, recommended] = data;
+
+  // Profile completeness: 5 simple checks.
+  const checks = [
+    { done: !!s.skin_type, label: "Choose your skin type", href: "/profile" },
+    { done: s.concern_count > 0, label: "Add your skin concerns", href: "/profile" },
+    { done: s.active_product_count > 0, label: "Add a product you use", href: "/products" },
+    { done: s.active_routine_count > 0, label: "Create a routine", href: "/routines/new" },
+    { done: !!s.last_progress_date, label: "Record your skin today", href: "/progress" },
+  ];
+  const done = checks.filter((c) => c.done).length;
+  const percent = Math.round((done / checks.length) * 100);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Hello, {s.full_name.split(" ")[0]}</h1>
+          <p className="mt-2 text-stone-600">
+            {s.skin_type ? `${s.skin_type} skin` : "Skin type not set"} · {plural(s.concern_count, "concern")} ·{" "}
+            {plural(s.allergy_count, "allergy", "allergies")} listed
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/progress">Record today</ButtonLink>
+          <ButtonLink href="/appointments" variant="secondary">
+            Book a consultation
+          </ButtonLink>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <Card className="md:col-span-1">
+          <h2 className="font-bold">Profile setup</h2>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-4xl font-extrabold tabular-nums">{percent}%</span>
+            <span className="text-sm text-stone-600">
+              {done} of {checks.length} done
+            </span>
+          </div>
+          <div
+            className="mt-3 h-2.5 overflow-hidden rounded-full bg-stone-100"
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Profile setup"
+          >
+            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${percent}%` }} />
+          </div>
+          <ul className="mt-4 space-y-2 text-sm">
+            {checks.map((c) => (
+              <li key={c.label} className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs ${
+                    c.done ? "bg-emerald-600 text-white" : "border border-stone-300"
+                  }`}
+                >
+                  {c.done ? "✓" : ""}
+                </span>
+                {c.done ? (
+                  <span className="text-stone-500 line-through">{c.label}</span>
+                ) : (
+                  <Link href={c.href} className="font-medium text-emerald-800 underline underline-offset-2">
+                    {c.label}
+                  </Link>
+                )}
+                <span className="sr-only">{c.done ? "(done)" : "(to do)"}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <div className="grid gap-4 sm:grid-cols-2 md:col-span-2">
+          <Card>
+            <p className="text-sm text-stone-600">Products in use</p>
+            <p className="mt-1 text-4xl font-extrabold tabular-nums">{s.active_product_count}</p>
+            <Link href="/my-products" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-2">
+              Open my cabinet
+            </Link>
+          </Card>
+          <Card>
+            <p className="text-sm text-stone-600">Latest skin score</p>
+            {s.last_overall_score ? (
+              <>
+                <p className="mt-1 text-4xl font-extrabold tabular-nums">
+                  {s.last_overall_score}
+                  <span className="text-lg font-semibold text-stone-400">/5</span>
+                </p>
+                <p className="text-sm text-stone-600">
+                  {SCORE_LABELS[s.last_overall_score]} · {formatDate(s.last_progress_date)}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-stone-600">No records yet.</p>
+            )}
+            <Link href="/progress" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-2">
+              See progress
+            </Link>
+          </Card>
+          <Card className="sm:col-span-2">
+            <p className="text-sm text-stone-600">Next appointment</p>
+            {s.next_appointment_date ? (
+              <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-2xl font-extrabold">
+                  {formatDate(s.next_appointment_date)}
+                  <span className="whitespace-nowrap"> at {formatTime(s.next_appointment_time)}</span>
+                </p>
+                <span className="text-sm font-semibold text-stone-700">
+                  {APPOINTMENT_STATUS_LABELS[s.next_appointment_status ?? "REQUESTED"]}
+                </span>
+              </div>
+            ) : (
+              <p className="mt-1 text-stone-600">Nothing booked.</p>
+            )}
+            <Link href="/appointments" className="mt-3 inline-block text-sm font-semibold text-emerald-800 underline underline-offset-2">
+              Manage appointments
+            </Link>
+          </Card>
+        </div>
+      </div>
+
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Active routines</h2>
+          <Link href="/routines" className="text-sm font-semibold text-emerald-800 underline underline-offset-2">
+            All routines
+          </Link>
+        </div>
+        {routines.length === 0 ? (
+          <Card>
+            <p className="text-stone-600">You haven&apos;t created a routine yet.</p>
+            <ButtonLink href="/routines/new" className="mt-3">
+              Create a routine
+            </ButtonLink>
+          </Card>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {routines.map((r) => (
+              <li key={r.id}>
+                <Link
+                  href={`/routines/${r.id}`}
+                  className="block h-full rounded-xl border border-stone-200 bg-white p-5 hover:border-emerald-600 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                >
+                  <p className="text-sm text-stone-600">
+                    {ROUTINE_TYPE_LABELS[r.routine_type]} · {plural(r.step_count, "step")}
+                  </p>
+                  <p className="text-lg font-bold">{r.name}</p>
+                  {r.product_names.length > 0 && (
+                    <ol className="mt-3 space-y-1 text-sm text-stone-700">
+                      {r.product_names.map((p, i) => (
+                        <li key={i} className="flex gap-2">
+                          <span className="w-5 shrink-0 text-right font-semibold text-emerald-700">{i + 1}.</span>
+                          <span className="truncate">{p}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-xl font-bold">Suggested for your skin</h2>
+        <p className="mb-3 mt-1 text-sm text-stone-600">
+          Active products for your skin type that contain none of your listed allergens. General information, not
+          medical advice.
+        </p>
+        {!s.skin_type ? (
+          <Card>
+            <p className="text-stone-600">Set your skin type to see suggestions.</p>
+            <ButtonLink href="/profile" variant="secondary" className="mt-3">
+              Set skin type
+            </ButtonLink>
+          </Card>
+        ) : recommended.length === 0 ? (
+          <Card>
+            <p className="text-stone-600">No new suggestions right now.</p>
+          </Card>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {recommended.slice(0, 6).map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/products/${p.id}`}
+                  className="flex h-full items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white px-4 py-3 hover:border-emerald-600"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">{p.name}</span>
+                    <span className="block text-sm text-stone-600">
+                      {p.category_name} · {p.brand}
+                    </span>
+                  </span>
+                  <span className="whitespace-nowrap text-sm font-semibold tabular-nums">{formatPrice(p.price)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -21,7 +21,7 @@ users and appointments.
 | 1. Project setup | Done |
 | 2. Database: migrations, constraints, indexes, views, functions, triggers, seed | Done |
 | 3–5. Backend API: auth, user features, admin | Done, 41 automated tests passing |
-| 6. Frontend (Next.js) | In progress |
+| 6. Frontend (Next.js): all user and admin pages | Done, 14 automated tests passing |
 | 7–9. Deployment and final verification | To do |
 
 ## Repository layout
@@ -52,7 +52,18 @@ npm run dev                 # API on http://localhost:5000/api
 
 # 3. Tests (uses scms_test, rebuilt from empty each run)
 npm test
+
+# 4. Frontend (in a second terminal)
+cd frontend
+npm install
+cp .env.example .env.local  # BACKEND_URL=http://localhost:5000
+npm run dev                 # open http://localhost:3000
+npm test                    # frontend tests
 ```
+
+The browser only talks to the Next.js site. Requests to `/api/*` are forwarded to
+the Express API (see `frontend/next.config.ts`), so the login cookie is httpOnly and
+first-party, both locally and when deployed.
 
 `npm run db:reset` drops everything and rebuilds from scratch (development only).
 

@@ -12,10 +12,13 @@ import { ApiError, created, ok } from '../utils/http';
 
 const router = Router();
 
-// Slow down password guessing: at most 20 attempts per 15 minutes per IP.
+// Slow down password guessing: at most 30 FAILED attempts per 15 minutes per IP.
+// Successful logins are not counted, so many students demoing from one network
+// (or requests arriving through the frontend proxy) are not locked out.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: env.NODE_ENV === 'test' ? 1000 : 20,
+  limit: env.NODE_ENV === 'test' ? 1000 : 30,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Too many attempts. Please wait a few minutes and try again.' },
