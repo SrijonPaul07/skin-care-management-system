@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // ---------- Buttons ----------
 
@@ -114,16 +114,38 @@ export function TextField({
 }: FieldProps & React.InputHTMLAttributes<HTMLInputElement>) {
   const autoId = useId();
   const fieldId = id ?? autoId;
+  // Password fields get a Show/Hide button so people can check what they typed.
+  const isPassword = props.type === "password";
+  const [visible, setVisible] = useState(false);
+  const input = (
+    <input
+      id={fieldId}
+      className={`${inputBase} ${isPassword ? "pr-20" : ""} ${className}`}
+      required={required}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
+      {...props}
+      type={isPassword && visible ? "text" : props.type}
+    />
+  );
   return (
     <FieldWrap id={fieldId} label={label} error={error} hint={hint} required={required}>
-      <input
-        id={fieldId}
-        className={`${inputBase} ${className}`}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fieldId}-error` : hint ? `${fieldId}-hint` : undefined}
-        {...props}
-      />
+      {isPassword ? (
+        <div className="relative">
+          {input}
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-controls={fieldId}
+            aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+            className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-semibold text-sage-800 hover:bg-sage-50 focus-visible:outline-2 focus-visible:outline-sage-600"
+          >
+            {visible ? "Hide" : "Show"}
+          </button>
+        </div>
+      ) : (
+        input
+      )}
     </FieldWrap>
   );
 }

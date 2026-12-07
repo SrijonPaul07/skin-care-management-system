@@ -26,6 +26,19 @@ describe("Login form", () => {
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/dashboard"));
   });
 
+  it("can show and hide the typed password", async () => {
+    mockApi({ "GET /auth/me": () => notLoggedIn });
+    renderWithProviders(<LoginPage />);
+    const field = screen.getByLabelText(/Password/);
+    await userEvent.type(field, "Demo@1234");
+    expect(field).toHaveAttribute("type", "password");
+    await userEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(field).toHaveAttribute("type", "text");
+    expect(field).toHaveValue("Demo@1234");
+    await userEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(field).toHaveAttribute("type", "password");
+  });
+
   it("shows the server's message for wrong credentials", async () => {
     mockApi({
       "GET /auth/me": () => notLoggedIn,
