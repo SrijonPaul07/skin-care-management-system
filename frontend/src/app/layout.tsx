@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Fraunces } from "next/font/google";
+import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import { ToastProvider } from "@/context/ToastContext";
 import "./globals.css";
 
-// Soft serif for headings (like the daisy wordmark), clean sans for everything else.
-const display = Fraunces({
+// Elegant serif for headings and the wordmark, clean sans for everything else.
+const display = DM_Serif_Display({
   variable: "--font-display-serif",
   subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
+  weight: "400",
 });
 const body = DM_Sans({
   variable: "--font-body",
@@ -17,17 +17,18 @@ const body = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "SkinCare MS",
-    template: "%s · SkinCare MS",
+    default: "Glowwy · Your personal skincare assistant",
+    template: "%s · Glowwy",
   },
   description:
-    "Skin Care Management System: track your skin profile, allergies, products, routines, progress and appointments.",
+    "Glowwy: take the skin quiz, find products that match your skin and budget, follow your routine, keep a skin journal and ask the Glowwy Assistant.",
+  applicationName: "Glowwy",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#98b871",
+  themeColor: "#c98286",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -121,17 +121,17 @@ export function RoutineForm({
       <Card>
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="font-display text-lg font-semibold">Steps</h2>
-          <span className="text-sm text-sand-600">{steps.length} of 20</span>
+          <span className="text-sm text-cream-600">{steps.length} of 20</span>
         </div>
-        {steps.length === 0 && <p className="mb-4 text-sand-600">No steps yet. You can also add them later.</p>}
+        {steps.length === 0 && <p className="mb-4 text-cream-600">No steps yet. You can also add them later.</p>}
         <ol className="space-y-4">
           {steps.map((s, i) => {
             const product = products.find((p) => String(p.id) === s.product_id);
             return (
-              <li key={s.key} className="rounded-lg border border-sand-200 p-4">
+              <li key={s.key} className="rounded-lg border border-cream-200 p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 font-semibold">
-                    <span className="grid h-8 w-8 place-items-center rounded-full bg-sage-700 text-sm text-white">{i + 1}</span>
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-blush-700 text-sm text-white">{i + 1}</span>
                     Step {i + 1}
                   </span>
                   <div className="flex gap-1">

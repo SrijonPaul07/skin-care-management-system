@@ -45,9 +45,11 @@ export default function RegisterPage() {
         gender: values.gender || null,
         phone: values.phone.trim() || null,
       });
-      router.replace("/profile?welcome=1");
+      router.replace("/quiz?welcome=1");
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) setErrors({ email: err.message });
+      if (err instanceof ApiError && err.status === 409) {
+        setErrors(/phone/i.test(err.message) ? { phone: err.message } : { email: err.message });
+      }
       else setFormError(errorMessage(err));
       setSubmitting(false);
     }
@@ -55,11 +57,12 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
+      tab="register"
       title="Create your account"
       subtitle={
         <>
-          Already registered?{" "}
-          <Link href="/login" className="font-semibold text-sage-800 underline underline-offset-2">
+          Then take the 1-minute skin quiz. Already registered?{" "}
+          <Link href="/login" className="font-semibold text-blush-800 underline underline-offset-2">
             Log in
           </Link>
         </>
@@ -103,7 +106,15 @@ export default function RegisterPage() {
             <option value="OTHER">Other</option>
           </SelectField>
         </div>
-        <TextField label="Phone (optional)" type="tel" autoComplete="tel" value={values.phone} onChange={set("phone")} />
+        <TextField
+          label="Phone (optional)"
+          type="tel"
+          autoComplete="tel"
+          value={values.phone}
+          onChange={set("phone")}
+          error={errors.phone}
+          hint="You can log in with this number too"
+        />
         <Button type="submit" loading={submitting} className="w-full">
           Create account
         </Button>

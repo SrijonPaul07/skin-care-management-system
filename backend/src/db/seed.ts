@@ -88,6 +88,141 @@ const demoUsers: DemoUser[] = [
   },
 ];
 
+/** Glowwy extras per demo user: quiz answers, phone, wishlist and a past order. */
+const glowwyExtras: Record<
+  string,
+  {
+    phone: string;
+    sensitivity: 'LOW' | 'MEDIUM' | 'HIGH';
+    goal: 'CLEAR_SKIN' | 'GLOW' | 'HYDRATION_REPAIR' | 'OIL_CONTROL';
+    budget: [number, number];
+    wishlist: string[];
+    order: string[];
+    moods: string[]; // oldest first, matches the progress records
+    reviewLatest: boolean;
+  }
+> = {
+  'ayesha@example.com': {
+    phone: '01711000001',
+    sensitivity: 'LOW',
+    goal: 'CLEAR_SKIN',
+    budget: [800, 4000],
+    wishlist: ['Barrier Repair Serum', 'Daily Dew SPF 50'],
+    order: ['Niacinamide 10% Serum', 'Mineral Shield SPF 50'],
+    moods: ['IRRITATED', 'DRY', 'CALM', 'CALM', 'HAPPY', 'HAPPY'],
+    reviewLatest: false,
+  },
+  'rahim@example.com': {
+    phone: '01711000002',
+    sensitivity: 'MEDIUM',
+    goal: 'HYDRATION_REPAIR',
+    budget: [500, 3000],
+    wishlist: ['Cloud Gel Cream'],
+    order: ['Barrier Repair Cream'],
+    moods: ['DRY', 'DRY', 'CALM', 'CALM', 'HAPPY'],
+    reviewLatest: false,
+  },
+  'nadia@example.com': {
+    phone: '01711000003',
+    sensitivity: 'HIGH',
+    goal: 'GLOW',
+    budget: [1000, 5000],
+    wishlist: ['Calm Cloud Cleanser', 'Barrier Repair Serum'],
+    order: ['Calm Cica Moisturizer', 'Calm Cloud Cleanser'],
+    moods: ['IRRITATED', 'IRRITATED', 'CALM', 'HAPPY'],
+    reviewLatest: true,
+  },
+};
+
+/**
+ * Adds the Glowwy demo data. Safe to run on an existing database: each part
+ * only runs if the user does not have that data yet.
+ */
+async function seedGlowwyExtras(client: PoolClient, email: string) {
+  const x = glowwyExtras[email];
+  const u = await client.query<{ id: number }>('SELECT id FROM users WHERE email = $1', [email]);
+  if (!x || !u.rows[0]) return;
+  const userId = u.rows[0].id;
+
+  await client.query('UPDATE users SET phone = $2 WHERE id = $1 AND phone IS NULL', [userId, x.phone]);
+  await client.query(
+    `UPDATE skin_profiles
+     SET sensitivity = $2, primary_goal = $3, budget_min = $4, budget_max = $5,
+         quiz_completed_at = CURRENT_TIMESTAMP - INTERVAL '30 days'
+     WHERE user_id = $1 AND quiz_completed_at IS NULL`,
+    [userId, x.sensitivity, x.goal, x.budget[0], x.budget[1]],
+  );
+
+  await client.query(
+    `INSERT INTO wishlist_items (user_id, product_id)
+     SELECT $1, id FROM products WHERE name = ANY($2::text[])
+     ON CONFLICT DO NOTHING`,
+    [userId, x.wishlist],
+  );
+
+  const hasOrders = await client.query('SELECT 1 FROM orders WHERE user_id = $1 LIMIT 1', [userId]);
+  if (hasOrders.rowCount === 0) {
+    const name = await client.query<{ full_name: string }>('SELECT full_name FROM users WHERE id = $1', [userId]);
+    const order = await client.query<{ id: number }>(
+      `INSERT INTO orders (user_id, status, total_amount, shipping_name, shipping_phone, shipping_address, created_at)
+       SELECT $1, 'DELIVERED', SUM(price), $2, $3, 'House 12, Road 5, Dhanmondi, Dhaka',
+              CURRENT_TIMESTAMP - INTERVAL '25 days'
+       FROM products WHERE name = ANY($4::text[])
+       RETURNING id`,
+      [userId, name.rows[0].full_name, x.phone, x.order],
+    );
+    await client.query(
+      `INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+       SELECT $1, id, 1, price FROM products WHERE name = ANY($2::text[])`,
+      [order.rows[0].id, x.order],
+    );
+  }
+
+  // Moods for the journal entries, oldest first. The latest entry may ask the clinic for a review.
+  await client.query(
+    `UPDATE progress_records pr
+     SET mood = m.mood
+     FROM (
+       SELECT id, ROW_NUMBER() OVER (ORDER BY recorded_date) AS n
+       FROM progress_records WHERE user_id = $1
+     ) ranked
+     JOIN unnest($2::text[]) WITH ORDINALITY AS m(mood, n) ON m.n = ranked.n
+     WHERE pr.id = ranked.id AND pr.mood IS NULL`,
+    [userId, x.moods],
+  );
+  if (x.reviewLatest) {
+    await client.query(
+      `UPDATE progress_records
+       SET review_requested = TRUE, irritation_level = 4,
+           notes = COALESCE(notes, 'Cheeks stung after trying a new toner.')
+       WHERE id = (SELECT id FROM progress_records WHERE user_id = $1 ORDER BY recorded_date DESC LIMIT 1)
+         AND NOT review_requested`,
+      [userId],
+    );
+  }
+
+  // Routine check-ins: all of yesterday's morning steps, and the first steps of today.
+  const hasLogs = await client.query(
+    `SELECT 1 FROM routine_step_logs l
+     JOIN routine_products rp ON rp.id = l.routine_product_id
+     JOIN routines r ON r.id = rp.routine_id
+     WHERE r.user_id = $1 LIMIT 1`,
+    [userId],
+  );
+  if (hasLogs.rowCount === 0) {
+    await client.query(
+      `INSERT INTO routine_step_logs (routine_product_id, log_date)
+       SELECT rp.id, d.day
+       FROM routine_products rp
+       JOIN routines r ON r.id = rp.routine_id
+       CROSS JOIN (VALUES (CURRENT_DATE - 1, 99), (CURRENT_DATE, 2)) AS d(day, max_step)
+       WHERE r.user_id = $1 AND r.routine_type = 'MORNING' AND rp.step_order <= d.max_step
+       ON CONFLICT DO NOTHING`,
+      [userId],
+    );
+  }
+}
+
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value || value.startsWith('choose_')) {
@@ -246,6 +381,9 @@ export async function runSeed(log = console.log): Promise<void> {
       );
       log(`  created demo user ${u.email}`);
     }
+
+    for (const u of demoUsers) await seedGlowwyExtras(client, u.email);
+    log('  Glowwy demo data is in place');
   });
 }
 

@@ -16,6 +16,8 @@ import progressRoutes from './routes/progress.routes';
 import appointmentRoutes from './routes/appointments.routes';
 import dashboardRoutes from './routes/dashboard.routes';
 import adminRoutes from './routes/admin.routes';
+import shopRoutes from './routes/shop.routes';
+import assistantRoutes from './routes/assistant.routes';
 
 export function createApp() {
   const app = express();
@@ -58,6 +60,8 @@ export function createApp() {
   app.use('/api/appointments', appointmentRoutes);
   app.use('/api/dashboard', dashboardRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/assistant', assistantRoutes);
+  app.use('/api', shopRoutes); // wishlist, cart, orders, admin/orders
 
   app.use(notFoundHandler);
   app.use(errorHandler);

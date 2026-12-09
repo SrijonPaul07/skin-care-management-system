@@ -3,7 +3,7 @@ import { PoolClient } from 'pg';
 import { z } from 'zod';
 import { withTransaction } from '../db/pool';
 import { currentUser, requireAuth } from '../middleware/auth';
-import { idParam, optionalText, parse } from '../middleware/validate';
+import { idParam, isoDate, optionalText, parse } from '../middleware/validate';
 import * as routines from '../repositories/routines.repository';
 import { logAudit } from '../utils/audit';
 import { ApiError, created, ok } from '../utils/http';
@@ -41,6 +41,51 @@ async function routineWithSteps(id: number, userId: number) {
 }
 
 router.get('/', async (req, res) => ok(res, await routines.listForUser(currentUser(req).id)));
+
+// ---- Routine tracker (Glowwy "My routine") ----
+
+/** The browser sends its own local date; accept today and up to 7 days back. */
+function trackerDay(value: unknown): string {
+  const day = parse(isoDate.optional(), value) ?? new Date().toISOString().slice(0, 10);
+  const diffDays = (Date.parse(day) - Date.now()) / 86_400_000;
+  if (diffDays > 1) throw ApiError.badRequest('date: cannot be in the future');
+  if (diffDays < -8) throw ApiError.badRequest('date: you can only update the last 7 days');
+  return day;
+}
+
+/** Today's morning and night routines, each with its steps (done or not) and its streak. */
+async function trackerResponse(userId: number, day: string) {
+  const list = await routines.trackerForDay(userId, day);
+  const withStreaks = await Promise.all(
+    list.map(async (r) => ({ ...r, streak: (await routines.streak(userId, r.id, day))?.streak ?? 0 })),
+  );
+  return { date: day, routines: withStreaks };
+}
+
+router.get('/tracker', async (req, res) => {
+  const user = currentUser(req);
+  return ok(res, await trackerResponse(user.id, trackerDay(req.query.date)));
+});
+
+router.post('/steps/:stepId/check', async (req, res) => {
+  const user = currentUser(req);
+  const body = parse(z.object({ date: isoDate, done: z.boolean() }), req.body);
+  const day = trackerDay(body.date);
+  const found = await routines.setStepDone(user.id, idParam(req.params.stepId, 'step id'), day, body.done);
+  if (!found) throw ApiError.notFound('Routine step');
+  return ok(res, await trackerResponse(user.id, day), body.done ? 'Step done' : 'Step unticked');
+});
+
+router.post('/:id/complete', async (req, res) => {
+  const user = currentUser(req);
+  const id = idParam(req.params.id);
+  const body = parse(z.object({ date: isoDate }), req.body);
+  const day = trackerDay(body.date);
+  if (!(await routines.findForUser(id, user.id))) throw ApiError.notFound('Routine');
+  await routines.completeRoutine(user.id, id, day);
+  await logAudit(user.id, 'ROUTINE_COMPLETED', 'routine', id, { date: day });
+  return ok(res, await trackerResponse(user.id, day), 'Routine done for today. Well done!');
+});
 
 router.get('/:id', async (req, res) => {
   return ok(res, await routineWithSteps(idParam(req.params.id), currentUser(req).id));

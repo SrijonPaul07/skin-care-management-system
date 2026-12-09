@@ -17,7 +17,8 @@ interface AuthState {
   user: User | null;
   /** true until we know whether someone is logged in */
   loading: boolean;
-  login: (email: string, password: string) => Promise<User>;
+  /** `email` may also be the phone number the account was registered with. */
+  login: (email: string, password: string, remember?: boolean) => Promise<User>;
   register: (input: RegisterInput) => Promise<User>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -57,8 +58,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const data = await api.post<{ user: User }>("/auth/login", { email, password });
+  const login = useCallback(async (email: string, password: string, remember = false) => {
+    const data = await api.post<{ user: User }>("/auth/login", { email, password, remember });
     setUser(data.user);
     return data.user;
   }, []);

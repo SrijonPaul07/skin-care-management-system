@@ -49,9 +49,9 @@ describe("Product list", () => {
     });
     renderWithProviders(<ProductsPage />);
     expect(await screen.findByText("Gentle Foam Cleanser")).toBeInTheDocument();
-    const serumCard = screen.getByText("Bright C Serum").closest("a")!;
+    const serumCard = screen.getByText("Bright C Serum").closest("article")!;
     expect(within(serumCard).getByText(/Allergy warning/)).toBeInTheDocument();
-    const cleanserCard = screen.getByText("Gentle Foam Cleanser").closest("a")!;
+    const cleanserCard = screen.getByText("Gentle Foam Cleanser").closest("article")!;
     expect(within(cleanserCard).queryByText(/Allergy warning/)).not.toBeInTheDocument();
     expect(screen.getByText("৳650")).toBeInTheDocument();
   });

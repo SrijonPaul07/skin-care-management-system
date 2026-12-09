@@ -104,3 +104,46 @@ export function auditLogs(action: string | null, limit: number, offset: number) 
 export function auditActions() {
   return query<{ action: string }>('SELECT DISTINCT action FROM audit_logs ORDER BY action');
 }
+
+/** Journal moderation queue: flagged entries first, then recently reviewed ones. */
+export function journalEntries(status: 'FLAGGED' | 'REVIEWED' | null, limit: number, offset: number) {
+  return query(
+    `SELECT pr.id, pr.recorded_date, pr.mood, pr.acne_severity, pr.irritation_level, pr.dryness_level,
+            pr.redness_level, pr.overall_condition_score, pr.notes, pr.review_requested,
+            pr.flag_status, pr.flag_reason, pr.reviewed_at, pr.review_note,
+            rv.full_name AS reviewed_by_name,
+            u.id AS user_id, u.full_name AS user_name, u.email AS user_email,
+            EXISTS (SELECT 1 FROM progress_photos ph WHERE ph.progress_record_id = pr.id) AS has_photo,
+            COUNT(*) OVER () AS total_count
+     FROM progress_records pr
+     JOIN users u       ON u.id = pr.user_id
+     LEFT JOIN users rv ON rv.id = pr.reviewed_by
+     WHERE pr.flag_status <> 'NONE' AND ($1::text IS NULL OR pr.flag_status = $1)
+     ORDER BY (pr.flag_status = 'FLAGGED') DESC, pr.recorded_date DESC, pr.id DESC
+     LIMIT $2 OFFSET $3`,
+    [status, limit, offset],
+  );
+}
+
+export function reviewJournalEntry(id: number, adminId: number, note: string | null) {
+  return queryOne(
+    `UPDATE progress_records
+     SET flag_status = 'REVIEWED', reviewed_by = $2, reviewed_at = CURRENT_TIMESTAMP, review_note = $3
+     WHERE id = $1 AND flag_status = 'FLAGGED'
+     RETURNING id, flag_status, reviewed_at, review_note`,
+    [id, adminId, note],
+  );
+}
+
+/** Orders and revenue per day for the last 14 days (generate_series fills empty days). */
+export function ordersPerDay() {
+  return query(
+    `SELECT d::date AS day,
+            COUNT(o.id) AS order_count,
+            COALESCE(SUM(o.total_amount) FILTER (WHERE o.status <> 'CANCELLED'), 0) AS revenue
+     FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d
+     LEFT JOIN orders o ON o.created_at::date = d::date
+     GROUP BY d
+     ORDER BY d`,
+  );
+}

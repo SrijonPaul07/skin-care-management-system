@@ -82,3 +82,65 @@ export const APPOINTMENT_STATUS_TONE = {
   COMPLETED: "gray",
   CANCELLED: "pink",
 } as const;
+
+// ---------- Glowwy ----------
+
+export const SENSITIVITY_LABELS = { LOW: "Low", MEDIUM: "Medium", HIGH: "High" } as const;
+
+export const GOAL_LABELS = {
+  CLEAR_SKIN: "Clear skin",
+  GLOW: "Glowy",
+  HYDRATION_REPAIR: "Hydration repair",
+  OIL_CONTROL: "Oil control",
+} as const;
+
+/** What each goal means in a few words (dashboard skin card). */
+export const GOAL_FOCUS = {
+  CLEAR_SKIN: "Clarity focus",
+  GLOW: "Radiance focus",
+  HYDRATION_REPAIR: "Hydration focus",
+  OIL_CONTROL: "Oil-balance focus",
+} as const;
+
+export const MOOD_LABELS = { HAPPY: "Happy", IRRITATED: "Irritated", DRY: "Dry", CALM: "Calm" } as const;
+export const MOOD_ICONS = { HAPPY: "😊", IRRITATED: "😣", DRY: "🌵", CALM: "😌" } as const;
+
+/** Journal observations use Low / Med / High, stored as 1 / 3 / 5 on the 1-5 scale. */
+export const LEVELS = [
+  { value: 1, label: "Low" },
+  { value: 3, label: "Med" },
+  { value: 5, label: "High" },
+] as const;
+
+export function levelLabel(value: number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  return value <= 2 ? "Low" : value === 3 ? "Med" : "High";
+}
+
+export const ORDER_STATUS_LABELS = {
+  PLACED: "Placed",
+  CONFIRMED: "Confirmed",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+} as const;
+
+export const ORDER_STATUS_TONE = {
+  PLACED: "amber",
+  CONFIRMED: "blue",
+  SHIPPED: "blue",
+  DELIVERED: "green",
+  CANCELLED: "pink",
+} as const;
+
+/** "Good morning" / "Good afternoon" / "Good evening" for the browser's local time. */
+export function greeting(date = new Date()): string {
+  const h = date.getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
+/** Budget range for display: "৳800 – ৳4,000". */
+export function formatBudget(min: number | null | undefined, max: number | null | undefined): string {
+  if (min == null && max == null) return "Not set";
+  return `${formatPrice(min ?? 0)} – ${formatPrice(max ?? null)}`;
+}

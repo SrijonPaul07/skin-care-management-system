@@ -5,16 +5,17 @@ import { useEffect, useId, useRef, useState } from "react";
 
 // ---------- Buttons ----------
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "outline";
 
 const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blush-600 disabled:cursor-not-allowed disabled:opacity-50";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-sage-700 text-white hover:bg-sage-800",
-  secondary: "border border-sand-300 bg-white text-sand-900 hover:bg-sand-50",
+  primary: "bg-blush-700 text-white hover:bg-blush-800",
+  secondary: "border border-cream-300 bg-white text-cream-900 hover:bg-cream-50",
   danger: "bg-rose-700 text-white hover:bg-rose-800",
-  ghost: "text-sage-800 hover:bg-sage-100",
+  ghost: "text-blush-800 hover:bg-blush-100",
+  outline: "border-2 border-coral-500 bg-white/70 text-coral-700 hover:bg-coral-50",
 };
 
 export function Button({
@@ -60,7 +61,7 @@ export function ButtonLink({
 // ---------- Form fields ----------
 
 const inputBase =
-  "block w-full min-h-11 rounded-xl border border-sand-300 bg-white px-3 text-base text-sand-900 placeholder:text-sand-500 focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30 disabled:bg-sand-100 aria-[invalid=true]:border-rose-600";
+  "block w-full min-h-11 rounded-xl border border-cream-300 bg-white px-3 text-base text-cream-900 placeholder:text-cream-500 focus:border-blush-600 focus:outline-2 focus:outline-blush-600/30 disabled:bg-cream-100 aria-[invalid=true]:border-rose-600";
 
 interface FieldProps {
   label: string;
@@ -79,7 +80,7 @@ function FieldWrap({
 }: FieldProps & { id: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-medium text-sand-800">
+      <label htmlFor={id} className="block text-sm font-medium text-cream-800">
         {label}
         {required && (
           <span className="text-rose-700" aria-hidden="true">
@@ -90,7 +91,7 @@ function FieldWrap({
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-sm text-sand-500">
+        <p id={`${id}-hint`} className="text-sm text-cream-500">
           {hint}
         </p>
       )}
@@ -138,7 +139,7 @@ export function TextField({
             onClick={() => setVisible((v) => !v)}
             aria-controls={fieldId}
             aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
-            className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-semibold text-sage-800 hover:bg-sage-50 focus-visible:outline-2 focus-visible:outline-sage-600"
+            className="absolute inset-y-1 right-1 rounded-lg px-3 text-sm font-semibold text-blush-800 hover:bg-blush-50 focus-visible:outline-2 focus-visible:outline-blush-600"
           >
             {visible ? "Hide" : "Show"}
           </button>
@@ -219,7 +220,7 @@ export function ScorePicker({
   const id = useId();
   return (
     <fieldset className="space-y-1.5">
-      <legend id={id} className="text-sm font-medium text-sand-800">
+      <legend id={id} className="text-sm font-medium text-cream-800">
         {label}
       </legend>
       <div role="radiogroup" aria-labelledby={id} className="flex flex-wrap items-center gap-1.5">
@@ -230,17 +231,17 @@ export function ScorePicker({
             role="radio"
             aria-checked={value === n}
             onClick={() => onChange(allowClear && value === n ? null : n)}
-            className={`h-11 w-11 rounded-full border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage-600 ${
+            className={`h-11 w-11 rounded-full border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blush-600 ${
               value === n
-                ? "border-sage-700 bg-sage-700 text-white"
-                : "border-sand-300 bg-white text-sand-800 hover:bg-sage-50"
+                ? "border-blush-700 bg-blush-700 text-white"
+                : "border-cream-300 bg-white text-cream-800 hover:bg-blush-50"
             }`}
           >
             {n}
           </button>
         ))}
       </div>
-      <p className="flex justify-between text-xs text-sand-500" style={{ maxWidth: "15.5rem" }}>
+      <p className="flex justify-between text-xs text-cream-500" style={{ maxWidth: "15.5rem" }}>
         <span>1 = {lowLabel}</span>
         <span>5 = {highLabel}</span>
       </p>
@@ -262,8 +263,8 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-3xl font-display font-semibold tracking-tight text-sand-950 text-balance sm:text-4xl">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-sand-600">{description}</p>}
+        <h1 className="text-3xl font-display font-semibold tracking-tight text-cream-950 text-balance sm:text-4xl">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-cream-600">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -279,15 +280,19 @@ export function Card({
   className?: string;
   as?: "section" | "div" | "article" | "li";
 }) {
-  return <Tag className={`rounded-3xl border border-sand-200 bg-white p-5 sm:p-6 ${className}`}>{children}</Tag>;
+  return (
+    <Tag className={`rounded-3xl border border-white/80 bg-white/85 p-5 shadow-sm shadow-blush-950/5 backdrop-blur sm:p-6 ${className}`}>
+      {children}
+    </Tag>
+  );
 }
 
 const badgeTones = {
-  green: "bg-sage-50 text-sage-800 ring-sage-600/20",
+  green: "bg-blush-50 text-blush-800 ring-blush-600/20",
   pink: "bg-rose-50 text-rose-800 ring-rose-600/20",
   amber: "bg-amber-50 text-amber-900 ring-amber-600/25",
   blue: "bg-sky-50 text-sky-800 ring-sky-600/20",
-  gray: "bg-sand-100 text-sand-700 ring-sand-500/20",
+  gray: "bg-cream-100 text-cream-700 ring-cream-500/20",
 };
 
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof badgeTones; children: React.ReactNode }) {
@@ -323,7 +328,7 @@ export function Spinner({ small = false }: { small?: boolean }) {
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-16 text-sand-600">
+    <div role="status" className="flex items-center justify-center gap-3 py-16 text-cream-600">
       <Spinner />
       <span>{label}</span>
     </div>
@@ -354,9 +359,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-sand-300 bg-white px-6 py-12 text-center">
-      <p className="font-display text-lg font-semibold text-sand-900">{title}</p>
-      {message && <p className="mx-auto mt-1 max-w-md text-sand-600">{message}</p>}
+    <div className="rounded-2xl border border-dashed border-cream-300 bg-white px-6 py-12 text-center">
+      <p className="font-display text-lg font-semibold text-cream-900">{title}</p>
+      {message && <p className="mx-auto mt-1 max-w-md text-cream-600">{message}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );
@@ -365,7 +370,7 @@ export function EmptyState({
 export function Alert({ tone = "error", children }: { tone?: "error" | "info" | "warning"; children: React.ReactNode }) {
   const tones = {
     error: "border-rose-200 bg-rose-50 text-rose-900",
-    info: "border-sage-200 bg-sage-50 text-sage-900",
+    info: "border-blush-200 bg-blush-50 text-blush-900",
     warning: "border-amber-200 bg-amber-50 text-amber-950",
   };
   return (
@@ -409,7 +414,7 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
-      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl bg-white p-0 text-sand-900 shadow-2xl backdrop:bg-sand-950/50`}
+      className={`m-auto w-[calc(100%-2rem)] ${wide ? "max-w-2xl" : "max-w-md"} rounded-2xl bg-white p-0 text-cream-900 shadow-2xl backdrop:bg-cream-950/50`}
     >
       {open && (
         <div className="max-h-[85vh] overflow-y-auto p-6">
@@ -420,7 +425,7 @@ export function Dialog({
             <button
               type="button"
               onClick={onClose}
-              className="-m-2 rounded-lg p-2 text-sand-500 hover:bg-sand-100 hover:text-sand-900 focus-visible:outline-2 focus-visible:outline-sage-600"
+              className="-m-2 rounded-lg p-2 text-cream-500 hover:bg-cream-100 hover:text-cream-900 focus-visible:outline-2 focus-visible:outline-blush-600"
               aria-label="Close"
             >
               ✕
@@ -454,7 +459,7 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onClose={onCancel} title={title}>
-      <div className="text-sand-700">{message}</div>
+      <div className="text-cream-700">{message}</div>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onCancel} disabled={busy}>
           Cancel
@@ -485,7 +490,7 @@ export function Pagination({
   if (total === 0) return null;
   return (
     <nav aria-label="Pagination" className="mt-6 flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-sand-600">
+      <p className="text-sm text-cream-600">
         Page {page} of {totalPages} · {total} {noun}
       </p>
       <div className="flex gap-2">
@@ -504,9 +509,117 @@ export function Pagination({
 export function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <p className="text-sm text-sand-600">{label}</p>
-      <p className="mt-1 text-3xl font-display font-semibold tabular-nums tracking-tight text-sand-950">{value}</p>
-      {hint && <p className="mt-1 text-sm text-sand-500">{hint}</p>}
+      <p className="text-sm text-cream-600">{label}</p>
+      <p className="mt-1 text-3xl font-display font-semibold tabular-nums tracking-tight text-cream-950">{value}</p>
+      {hint && <p className="mt-1 text-sm text-cream-500">{hint}</p>}
     </div>
+  );
+}
+
+// ---------- Glowwy pieces ----------
+
+/** Small uppercase sage label, as used above sections in the design. */
+export function Eyebrow({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <p className={`eyebrow ${className}`}>{children}</p>;
+}
+
+/**
+ * A pill that can be selected (coral when on). Used for quiz answers, filters and moods.
+ * Pass `type="radio"` semantics through role/aria-checked, or plain aria-pressed for toggles.
+ */
+export function Chip({
+  selected,
+  onClick,
+  children,
+  role,
+  className = "",
+  size = "md",
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  role?: "radio" | "checkbox";
+  className?: string;
+  size?: "sm" | "md" | "lg";
+}) {
+  const sizes = { sm: "min-h-9 px-3 text-sm", md: "min-h-11 px-4 text-sm", lg: "min-h-14 px-5 text-base" };
+  return (
+    <button
+      type="button"
+      role={role}
+      aria-checked={role ? selected : undefined}
+      aria-pressed={role ? undefined : selected}
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-2 rounded-full border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600 ${sizes[size]} ${
+        selected
+          ? "border-coral-500 bg-coral-500 text-white shadow-sm shadow-coral-600/25"
+          : "border-cream-200 bg-white text-cream-800 hover:border-coral-300 hover:bg-coral-50"
+      } ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Segmented control (e.g. Morning / Night, Most used / Less used / All). */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  className = "",
+}: {
+  label: string;
+  options: { value: T; label: React.ReactNode }[];
+  value: T;
+  onChange: (v: T) => void;
+  className?: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-full bg-cream-100 p-1 ${className}`}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className="min-h-10 flex-1 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-cream-600 hover:text-cream-900 focus-visible:outline-2 focus-visible:outline-blush-600 aria-checked:bg-blush-500 aria-checked:text-white aria-checked:shadow-sm"
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ProgressBar({ value, label, className = "" }: { value: number; label: string; className?: string }) {
+  const pct = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={`h-2.5 overflow-hidden rounded-full bg-blush-100 ${className}`}
+    >
+      <div className="h-full rounded-full bg-linear-to-r from-blush-500 to-coral-500 transition-[width]" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
+
+/** "★ 4.6" with an accessible label. */
+export function Rating({ value, className = "" }: { value: number | null | undefined; className?: string }) {
+  if (value === null || value === undefined) return <span className={`text-sm text-cream-500 ${className}`}>No ratings yet</span>;
+  return (
+    <span className={`inline-flex items-center gap-1 text-sm font-semibold text-cream-800 ${className}`}>
+      <span aria-hidden="true" className="text-coral-500">
+        ★
+      </span>
+      <span className="sr-only">Rated</span>
+      {Number(value).toFixed(1)}
+      <span className="sr-only">out of 5</span>
+    </span>
   );
 }

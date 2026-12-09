@@ -1,144 +1,180 @@
 "use client";
 
 import Link from "next/link";
-import { Logo, SiteFooter } from "@/components/AppShell";
-import { DaisyMark } from "@/components/Daisy";
-import { SceneShade, SkyScene } from "@/components/Scene";
+import { useState, useSyncExternalStore } from "react";
+import { SiteFooter } from "@/components/AppShell";
+import { GlowBackdrop, GlowwyMark, Logo } from "@/components/Brand";
+import { HeroArt } from "@/components/HeroArt";
 import { useAuth } from "@/context/AuthContext";
 
+const slides = [
+  {
+    title: "Skincare, made personal",
+    text: "Take a 1-minute skin quiz and get a profile, a routine and product matches that fit your skin and your budget.",
+  },
+  {
+    title: "A routine you'll keep",
+    text: "Tick off your morning and night steps, keep a streak, and note how your skin feels in your journal.",
+  },
+  {
+    title: "Ask Glowwy anything",
+    text: "The Glowwy Assistant answers your skincare questions using your own profile, allergies and routine.",
+  },
+];
+
 const features = [
-  { title: "Skin profile", text: "Record your skin type, the concerns you notice and how strong they are." },
+  { title: "Skin quiz", text: "Five quick steps: skin type, concerns, sensitivity, goal and budget." },
+  { title: "Product finder", text: "Filter by price, skin type and concern. Sort by what matches you best." },
   { title: "Allergy warnings", text: "List the ingredients you react to. Every product that contains one is flagged." },
-  { title: "Routines", text: "Build morning and night routines step by step, and reorder steps any time." },
-  { title: "Product cabinet", text: "Keep track of what you use, since when, how often, and how you rate it." },
-  { title: "Progress", text: "Score your skin from 1 to 5 over time and see the trend on a chart." },
-  { title: "Appointments", text: "Request a free consultation slot. The clinic confirms it for you." },
+  { title: "Routine tracker", text: "Morning and night checklists with progress and a daily streak." },
+  { title: "Skin journal", text: "Mood, observations, notes and progress photos, plus a trend chart." },
+  { title: "Glowwy Assistant", text: "Personal guidance in a chat. General education only, never a diagnosis." },
+  { title: "Wishlist & cart", text: "Save favourites, add a whole routine to your cart, pay cash on delivery." },
+  { title: "Product cabinet", text: "Keep track of what you use, since when, how often and how you rate it." },
+  { title: "Appointments", text: "Request a consultation slot. The clinic confirms it for you." },
 ];
 
-const sampleSteps = [
-  { n: 1, name: "Gentle Foam Cleanser" },
-  { n: 2, name: "Niacinamide 10% Serum" },
-  { n: 3, name: "Oil-Free Water Gel", warn: true },
-  { n: 4, name: "Mineral Shield SPF 50" },
-];
+const SPLASH_KEY = "glowwy-splash-seen";
+const noSubscribe = () => () => {};
 
-const solidPill =
-  "inline-flex min-h-11 items-center rounded-full bg-white px-6 text-sm font-semibold text-sage-900 shadow-sm hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-const glassPill =
-  "inline-flex min-h-11 items-center rounded-full bg-white/15 px-6 text-sm font-semibold text-white ring-1 ring-white/50 backdrop-blur-md hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+/** The splash screen from the design, shown once per browser session. */
+function Splash() {
+  // Server render: show it (so first paint is the splash). Browser: only if not seen this session.
+  const seen = useSyncExternalStore(
+    noSubscribe,
+    () => sessionStorage.getItem(SPLASH_KEY) === "1",
+    () => false,
+  );
+  const [done, setDone] = useState(false);
+  if (seen || done) return null;
+  return (
+    <div
+      aria-hidden="true"
+      className="animate-splash-out fixed inset-0 z-50 grid place-items-center bg-cream-50"
+      onAnimationEnd={(e) => {
+        if (e.animationName === "splash-out") {
+          sessionStorage.setItem(SPLASH_KEY, "1");
+          setDone(true);
+        }
+      }}
+    >
+      <GlowBackdrop className="absolute inset-0" />
+      <div className="animate-splash-in relative flex flex-col items-center text-center">
+        <GlowwyMark size={96} />
+        <p className="mt-4 font-display text-6xl tracking-tight text-cream-900">Glowwy</p>
+        <p className="mt-2 text-cream-600">Your personal skincare assistant</p>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const { user, loading } = useAuth();
   const home = user?.role === "ADMIN" ? "/admin" : "/dashboard";
+  const [slide, setSlide] = useState(0);
+  const current = slides[slide];
+
+  const primary =
+    "inline-flex min-h-12 items-center justify-center rounded-full bg-blush-700 px-7 text-sm font-semibold text-white shadow-lg shadow-blush-900/20 hover:bg-blush-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blush-700";
+  const outline =
+    "inline-flex min-h-12 items-center justify-center rounded-full border-2 border-coral-500 bg-white/70 px-7 text-sm font-semibold text-coral-700 hover:bg-coral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-600";
 
   return (
-    <div className="flex min-h-screen flex-col bg-sand-50">
-      <div className="sm:p-3">
-        <section className="relative isolate overflow-hidden pb-36 sm:rounded-[2rem] lg:pb-44">
-          <SkyScene />
-          <SceneShade />
-          <header className="relative">
-            <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:h-24 sm:px-6">
-              <Logo light />
-              <nav aria-label="Account" className="flex items-center gap-2">
-                {!loading && user ? (
-                  <Link href={home} className={solidPill}>
-                    Open my dashboard
-                  </Link>
-                ) : (
-                  <>
-                    <Link href="/login" className={`${glassPill} hidden px-5 sm:inline-flex`}>
-                      Log in
-                    </Link>
-                    <Link href="/register" className={`${solidPill} px-5`}>
-                      Create account
-                    </Link>
-                  </>
-                )}
-              </nav>
-            </div>
-          </header>
+    <div className="relative isolate flex min-h-screen flex-col">
+      <Splash />
+      <GlowBackdrop />
+      <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-24 sm:px-6">
+        <Logo />
+        <nav aria-label="Account" className="flex items-center gap-2">
+          {!loading && user ? (
+            <Link href={home} className={primary}>
+              Open Glowwy
+            </Link>
+          ) : (
+            <Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-semibold text-cream-800 hover:bg-white/70">
+              Log in
+            </Link>
+          )}
+        </nav>
+      </header>
 
-          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:pt-16">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold tracking-[0.2em] text-white/85 uppercase">Track · Care · Improve · Glow</p>
-              <h1 className="mt-4 font-display text-5xl leading-[1.02] font-medium tracking-tight text-balance text-white sm:text-7xl">
-                Gentle care, kept in one place
+      <main className="flex-1">
+        <section aria-labelledby="welcome" className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-12 pt-4 sm:px-6 lg:grid-cols-2 lg:pt-10">
+          <HeroArt className="mx-auto w-full max-w-md lg:order-2 lg:max-w-none" />
+          <div className="text-center lg:text-left">
+            <p className="eyebrow">Your personal skincare assistant</p>
+            <div aria-live="polite">
+              <h1 id="welcome" className="mt-3 font-display text-5xl leading-[1.04] tracking-tight text-balance text-cream-900 sm:text-6xl">
+                {current.title}
               </h1>
-              <p className="mt-5 max-w-md text-lg text-white/90">
-                Track your skin type, allergies, products, routines and progress, and book a consultation. The app
-                warns you when a product contains something you react to.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={user ? home : "/register"} className={solidPill}>
-                  {user ? "Go to my dashboard" : "Get started, it's free"}
-                </Link>
-                {!user && (
-                  <Link href="/login" className={glassPill}>
-                    I already have an account
-                  </Link>
-                )}
-              </div>
+              <p className="mx-auto mt-4 max-w-md text-lg text-cream-700 lg:mx-0">{current.text}</p>
             </div>
 
-            {/* Glass card with a sample routine: shows what the app does */}
-            <div className="self-start rounded-3xl bg-sage-950/25 p-5 text-white ring-1 ring-white/40 backdrop-blur-md lg:mt-8">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-lg font-medium">Morning routine</p>
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-rose-800">1 warning</span>
-              </div>
-              <ol className="mt-4 space-y-2">
-                {sampleSteps.map((s) => (
-                  <li
-                    key={s.n}
-                    className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${s.warn ? "bg-rose-500/30 ring-1 ring-rose-200/50" : "bg-white/10"}`}
-                  >
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-sage-900">
-                      {s.n}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
-                    {s.warn && <span className="text-xs font-semibold">Fragrance</span>}
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-3 text-xs text-white/80">Example data</p>
+            <div className="mt-6 flex justify-center gap-2 lg:justify-start" role="group" aria-label="Welcome slides">
+              {slides.map((s, i) => (
+                <button
+                  key={s.title}
+                  type="button"
+                  onClick={() => setSlide(i)}
+                  aria-label={`Slide ${i + 1} of ${slides.length}: ${s.title}`}
+                  aria-current={i === slide ? "true" : undefined}
+                  className="grid h-11 w-8 place-items-center focus-visible:outline-2 focus-visible:outline-blush-600"
+                >
+                  <span className={`block h-2.5 rounded-full transition-all ${i === slide ? "w-7 bg-blush-500" : "w-2.5 bg-blush-200"}`} />
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+              {user ? (
+                <Link href={home} className={primary}>
+                  Go to my dashboard
+                </Link>
+              ) : (
+                <>
+                  <Link href="/register" className={primary}>
+                    Get Started
+                  </Link>
+                  <Link href="/login" className={outline}>
+                    Log In
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </section>
 
-        {/* White cards overlapping the bottom of the scene */}
-        <section aria-labelledby="features" className="relative mx-auto -mt-28 max-w-6xl px-4 sm:px-6 lg:-mt-32">
-          <h2 id="features" className="sr-only">
-            What you can do
+        <section aria-labelledby="features" className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+          <p className="eyebrow text-center">Everything in one place</p>
+          <h2 id="features" className="mt-2 text-center font-display text-4xl tracking-tight">
+            What Glowwy does for you
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
-              <li key={f.title} className="rounded-3xl bg-white p-6 shadow-xl shadow-sage-950/10 ring-1 ring-sand-200/70">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-sage-400">
-                  <DaisyMark size={20} />
-                </span>
-                <h3 className="mt-4 font-display text-xl font-semibold">{f.title}</h3>
-                <p className="mt-1 text-sand-700">{f.text}</p>
+              <li key={f.title} className="rounded-3xl bg-white/85 p-6 shadow-sm ring-1 ring-white backdrop-blur">
+                <GlowwyMark size={30} />
+                <h3 className="mt-3 font-display text-2xl">{f.title}</h3>
+                <p className="mt-1 text-cream-700">{f.text}</p>
               </li>
             ))}
           </ul>
         </section>
-      </div>
 
-      <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-5 rounded-3xl bg-sage-400 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <p className="max-w-2xl text-sage-950">
-            <strong className="font-display text-xl font-semibold">Not medical advice.</strong>{" "}
-            This app stores what you tell it and gives general information. It never diagnoses a condition. See a
-            dermatologist for anything persistent or severe.
-          </p>
-          {!user && (
-            <Link href="/register" className={`${solidPill} shrink-0`}>
-              Create a free account
-            </Link>
-          )}
-        </div>
-      </section>
+        <section className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6">
+          <div className="flex flex-col gap-5 rounded-3xl bg-blush-100/80 p-6 ring-1 ring-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <p className="max-w-2xl text-cream-800">
+              <strong className="font-display text-xl font-normal">General skincare information only.</strong> Glowwy
+              stores what you tell it and gives general guidance. It never diagnoses a condition. See a dermatologist
+              for anything persistent or severe.
+            </p>
+            {!user && (
+              <Link href="/register" className={`${primary} shrink-0`}>
+                Create a free account
+              </Link>
+            )}
+          </div>
+        </section>
+      </main>
       <SiteFooter />
     </div>
   );

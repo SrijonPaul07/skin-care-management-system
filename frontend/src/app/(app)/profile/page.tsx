@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Alert, Button, Card, ErrorState, Loading, PageHeader, ScorePicker, TextArea } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, ErrorState, Eyebrow, Loading, PageHeader, ScorePicker, TextArea, TextField } from "@/components/ui";
+import { useAuth } from "@/context/AuthContext";
+import { formatBudget, GOAL_LABELS, SENSITIVITY_LABELS } from "@/lib/format";
 import { useToast } from "@/context/ToastContext";
-import { api, errorMessage } from "@/lib/api";
+import { api, ApiError, errorMessage } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import type { Ingredient, NamedRef, ProfileData } from "@/types";
 
@@ -27,7 +29,126 @@ export default function ProfilePage() {
 
   if (loading && !data) return <Loading />;
   if (error || !data) return <ErrorState message={error ?? "No data"} onRetry={reload} />;
-  return <ProfileForm data={data} onSaved={reload} />;
+  return (
+    <div className="space-y-8">
+      <QuizSummary profile={data.profile} />
+      <ProfileForm data={data} onSaved={reload} />
+      <AccountSection />
+    </div>
+  );
+}
+
+/** The quiz answers at a glance, with a link to retake it. */
+function QuizSummary({ profile }: { profile: ProfileData }) {
+  const p = profile.profile;
+  return (
+    <section aria-labelledby="quiz-summary" className="rounded-[2rem] bg-linear-to-br from-blush-100 via-white/80 to-coral-50 p-6 ring-1 ring-white">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Eyebrow>Skin quiz</Eyebrow>
+          <h2 id="quiz-summary" className="font-display text-3xl">
+            {p?.skin_type ? `${p.skin_type} skin` : "Take the skin quiz"}
+          </h2>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {p?.quiz_completed_at && (
+            <ButtonLink href="/quiz/results" variant="secondary">
+              View results
+            </ButtonLink>
+          )}
+          <ButtonLink href="/quiz" variant="outline">
+            {p?.quiz_completed_at ? "Retake Quiz" : "Start the quiz"}
+          </ButtonLink>
+        </div>
+      </div>
+      {p?.quiz_completed_at && (
+        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="eyebrow">Sensitivity</dt>
+            <dd className="text-cream-900">{p.sensitivity ? SENSITIVITY_LABELS[p.sensitivity] : "—"}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow">Primary goal</dt>
+            <dd className="text-cream-900">{p.primary_goal ? GOAL_LABELS[p.primary_goal] : "—"}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow">Monthly budget</dt>
+            <dd className="text-cream-900">{formatBudget(p.budget_min, p.budget_max)}</dd>
+          </div>
+        </dl>
+      )}
+    </section>
+  );
+}
+
+/** Account details and password change (e.g. after the clinic reset it). */
+function AccountSection() {
+  const { user } = useAuth();
+  const { notify } = useToast();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+
+  async function change(e: React.FormEvent) {
+    e.preventDefault();
+    const found: Record<string, string> = {};
+    if (!current) found.current_password = "Enter your current password";
+    if (next.length < 8) found.new_password = "Use at least 8 characters";
+    else if (!/[A-Za-z]/.test(next) || !/[0-9]/.test(next)) found.new_password = "Use at least one letter and one number";
+    if (confirm !== next) found.confirm = "Passwords do not match";
+    setErrors(found);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      await api.put("/auth/password", { current_password: current, new_password: next });
+      notify("Password changed");
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+    } catch (err) {
+      if (err instanceof ApiError && err.fields) setErrors(err.fields);
+      else notify(errorMessage(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="account" className="grid gap-4 lg:grid-cols-2">
+      <Card>
+        <h2 id="account" className="font-display text-2xl">
+          Account
+        </h2>
+        <dl className="mt-3 space-y-2 text-sm">
+          <div className="flex justify-between gap-3">
+            <dt className="text-cream-600">Name</dt>
+            <dd className="font-medium">{user?.full_name}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-cream-600">Email</dt>
+            <dd className="font-medium">{user?.email}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="text-cream-600">Phone</dt>
+            <dd className="font-medium">{user?.phone ?? "—"}</dd>
+          </div>
+        </dl>
+      </Card>
+      <Card>
+        <h2 className="font-display text-2xl">Change password</h2>
+        <form onSubmit={change} noValidate className="mt-3 space-y-3">
+          <TextField label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={errors.current_password} required />
+          <TextField label="New password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} error={errors.new_password} hint="At least 8 characters, with a letter and a number" required />
+          <TextField label="Confirm new password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={errors.confirm} required />
+          <Button type="submit" loading={busy}>
+            Change password
+          </Button>
+        </form>
+      </Card>
+    </section>
+  );
 }
 
 function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void }) {
@@ -91,8 +212,8 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
   return (
     <form onSubmit={handleSave} className="space-y-6">
       <PageHeader
-        title="Skin profile"
-        description="This information shapes your product suggestions and allergy warnings."
+        title="Skin profile details"
+        description="Fine-tune your skin type, how strong each concern is, and the ingredients you react to."
         actions={
           <Button type="submit" loading={saving}>
             Save profile
@@ -111,20 +232,20 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
             {data.skinTypes.map((t) => (
               <label
                 key={t.id}
-                className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sage-600 ${
-                  skinTypeId === t.id ? "border-sage-700 bg-sage-50" : "border-sand-200 hover:bg-sand-50"
+                className={`flex cursor-pointer gap-3 rounded-lg border p-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blush-600 ${
+                  skinTypeId === t.id ? "border-blush-700 bg-blush-50" : "border-cream-200 hover:bg-cream-50"
                 }`}
               >
                 <input
                   type="radio"
                   name="skin_type"
-                  className="mt-1 h-4 w-4 accent-sage-700"
+                  className="mt-1 h-4 w-4 accent-blush-700"
                   checked={skinTypeId === t.id}
                   onChange={() => setSkinTypeId(t.id)}
                 />
                 <span>
                   <span className="block font-semibold">{t.name}</span>
-                  <span className="block text-sm text-sand-600">{t.description}</span>
+                  <span className="block text-sm text-cream-600">{t.description}</span>
                 </span>
               </label>
             ))}
@@ -144,8 +265,8 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
       <Card>
         <fieldset>
           <legend className="font-display text-lg font-semibold">Skin concerns</legend>
-          <p className="mt-1 text-sm text-sand-600">Tick what you notice and rate how strong it is.</p>
-          <ul className="mt-4 divide-y divide-sand-100">
+          <p className="mt-1 text-sm text-cream-600">Tick what you notice and rate how strong it is.</p>
+          <ul className="mt-4 divide-y divide-cream-100">
             {data.concerns.map((c) => {
               const checked = c.id in concerns;
               return (
@@ -153,13 +274,13 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
                   <label className="flex cursor-pointer items-start gap-3">
                     <input
                       type="checkbox"
-                      className="mt-1 h-4 w-4 accent-sage-700"
+                      className="mt-1 h-4 w-4 accent-blush-700"
                       checked={checked}
                       onChange={() => toggleConcern(c.id)}
                     />
                     <span>
                       <span className="block font-semibold">{c.name}</span>
-                      <span className="block text-sm text-sand-600">{c.description}</span>
+                      <span className="block text-sm text-cream-600">{c.description}</span>
                     </span>
                   </label>
                   {checked && (
@@ -183,7 +304,7 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
       <Card>
         <fieldset>
           <legend className="font-display text-lg font-semibold">Allergies and sensitivities</legend>
-          <p className="mt-1 text-sm text-sand-600">
+          <p className="mt-1 text-sm text-cream-600">
             Products containing these ingredients will show a warning. {allergies.size} selected.
           </p>
           {allergies.size > 0 && (
@@ -205,7 +326,7 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
             </ul>
           )}
           <div className="mt-4 max-w-sm">
-            <label htmlFor="ingredient-search" className="block text-sm font-medium text-sand-800">
+            <label htmlFor="ingredient-search" className="block text-sm font-medium text-cream-800">
               Find an ingredient
             </label>
             <input
@@ -214,12 +335,12 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="e.g. fragrance"
-              className="mt-1.5 block min-h-11 w-full rounded-lg border border-sand-300 px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30"
+              className="mt-1.5 block min-h-11 w-full rounded-lg border border-cream-300 px-3 text-base focus:border-blush-600 focus:outline-2 focus:outline-blush-600/30"
             />
           </div>
-          <div className="mt-3 grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-sand-200 p-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-3 grid max-h-80 gap-1 overflow-y-auto rounded-lg border border-cream-200 p-2 sm:grid-cols-2 lg:grid-cols-3">
             {filteredIngredients.map((i) => (
-              <label key={i.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-sand-50">
+              <label key={i.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-cream-50">
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-rose-700"
@@ -229,7 +350,7 @@ function ProfileForm({ data, onSaved }: { data: LoadedData; onSaved: () => void 
                 <span>{i.name}</span>
               </label>
             ))}
-            {filteredIngredients.length === 0 && <p className="p-2 text-sm text-sand-600">No ingredient matches.</p>}
+            {filteredIngredients.length === 0 && <p className="p-2 text-sm text-cream-600">No ingredient matches.</p>}
           </div>
         </fieldset>
       </Card>

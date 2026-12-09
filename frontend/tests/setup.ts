@@ -25,7 +25,9 @@ vi.mock("next/link", () => ({
     React.createElement("a", { href, ...rest }, children),
 }));
 
-// jsdom has no <dialog> methods.
+// jsdom has no scrollIntoView (used by the chat) and no <dialog> methods.
+Element.prototype.scrollIntoView ??= function () {};
+
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.setAttribute("open", "");
 };

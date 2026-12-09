@@ -43,14 +43,21 @@ export interface ProductSummary {
   name: string;
   brand: string | null;
   price: number | null;
+  size_label?: string | null;
+  stock_quantity?: number;
   is_active: boolean;
   category_id: number;
   category_name: string;
   skin_types: string;
+  concerns?: string | null;
   ingredients: string;
   user_count: number;
   avg_rating: number | null;
+  units_sold?: number;
   has_allergy_conflict: boolean;
+  wishlisted?: boolean;
+  match_score?: number | null;
+  badge?: string | null;
 }
 
 export interface ProductDetail {
@@ -60,6 +67,10 @@ export interface ProductDetail {
   description: string | null;
   usage_instructions: string | null;
   price: number | null;
+  precautions: string | null;
+  size_label: string | null;
+  stock_quantity: number;
+  units_sold: number;
   is_active: boolean;
   category_id: number;
   category_name: string;
@@ -67,7 +78,10 @@ export interface ProductDetail {
   avg_rating: number | null;
   ingredients: { id: number; name: string; is_key_ingredient: boolean }[];
   skin_types: { id: number; name: string }[];
+  concerns: { id: number; name: string }[];
   allergy_conflicts: { ingredient_id: number; ingredient_name: string }[];
+  wishlisted: boolean;
+  cart_quantity: number;
 }
 
 export interface Recommended {
@@ -75,8 +89,14 @@ export interface Recommended {
   name: string;
   brand: string | null;
   price: number | null;
+  size_label: string | null;
   category_name: string;
+  avg_rating: number | null;
+  within_budget: boolean | null;
 }
+
+export type Sensitivity = "LOW" | "MEDIUM" | "HIGH";
+export type PrimaryGoal = "CLEAR_SKIN" | "GLOW" | "HYDRATION_REPAIR" | "OIL_CONTROL";
 
 export interface ProfileData {
   profile: {
@@ -84,6 +104,11 @@ export interface ProfileData {
     skin_type_id: number | null;
     skin_type: string | null;
     notes: string | null;
+    sensitivity: Sensitivity | null;
+    primary_goal: PrimaryGoal | null;
+    budget_min: number | null;
+    budget_max: number | null;
+    quiz_completed_at: string | null;
     updated_at: string;
   } | null;
   concerns: { concern_id: number; name: string; severity: number; notes: string | null }[];
@@ -154,7 +179,18 @@ export interface ProgressRecord {
   overall_condition_score: number;
   image_url: string | null;
   notes: string | null;
+  mood: Mood | null;
+  irritation_level: number | null;
+  review_requested: boolean;
+  flag_status: FlagStatus;
+  flag_reason: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  has_photo: boolean;
 }
+
+export type Mood = "HAPPY" | "IRRITATED" | "DRY" | "CALM";
+export type FlagStatus = "NONE" | "FLAGGED" | "REVIEWED";
 
 export interface ProgressSummary {
   record_count: number;
@@ -165,6 +201,8 @@ export interface ProgressSummary {
   avg_dryness: number | null;
   avg_oiliness: number | null;
   avg_redness: number | null;
+  avg_irritation: number | null;
+  most_common_mood: Mood | null;
 }
 
 export interface TrendPoint {
@@ -204,6 +242,15 @@ export interface DashboardData {
     next_appointment_status: AppointmentStatus | null;
     last_progress_date: string | null;
     last_overall_score: number | null;
+    sensitivity: Sensitivity | null;
+    primary_goal: PrimaryGoal | null;
+    budget_min: number | null;
+    budget_max: number | null;
+    quiz_completed_at: string | null;
+    wishlist_count: number;
+    cart_count: number;
+    open_orders: number;
+    last_mood: Mood | null;
   };
   routines: { id: number; name: string; routine_type: RoutineType; step_count: number; product_names: string[] }[];
 }
@@ -219,7 +266,13 @@ export interface AdminStats {
     pending_appointments: number;
     active_routines: number;
     new_users_last_7_days: number;
+    total_orders: number;
+    pending_orders: number;
+    total_revenue: number;
+    flagged_journal_entries: number;
+    low_stock_products: number;
   };
+  ordersPerDay: { day: string; order_count: number; revenue: number }[];
   appointmentsByStatus: { status: AppointmentStatus; count: number }[];
   productsPerCategory: { category: string; product_count: number }[];
   skinTypes: { skin_type: string; user_count: number }[];
@@ -258,4 +311,117 @@ export interface AuditLog {
   user_id: number | null;
   user_name: string | null;
   user_email: string | null;
+}
+
+// ---------- Glowwy: routine tracker, shop, assistant, moderation ----------
+
+export interface TrackerStep {
+  id: number;
+  step_order: number;
+  product_id: number;
+  product_name: string;
+  category_name: string;
+  brand: string | null;
+  done: boolean;
+}
+
+export interface TrackerRoutine {
+  id: number;
+  name: string;
+  routine_type: "MORNING" | "NIGHT";
+  steps: TrackerStep[];
+  streak: number;
+}
+
+export interface TrackerData {
+  date: string;
+  routines: TrackerRoutine[];
+}
+
+export interface WishlistItem {
+  id: number;
+  name: string;
+  brand: string | null;
+  price: number | null;
+  size_label: string | null;
+  is_active: boolean;
+  category_name: string;
+  avg_rating: number | null;
+  has_allergy_conflict: boolean;
+  added_at: string;
+}
+
+export interface CartItem {
+  product_id: number;
+  name: string;
+  brand: string | null;
+  size_label: string | null;
+  category_name: string;
+  price: number | null;
+  stock_quantity: number;
+  is_active: boolean;
+  quantity: number;
+  line_total: number;
+  has_allergy_conflict: boolean;
+}
+
+export interface Cart {
+  items: CartItem[];
+  total: number;
+  count: number;
+}
+
+export type OrderStatus = "PLACED" | "CONFIRMED" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+
+export interface Order {
+  id: number;
+  user_id: number;
+  status: OrderStatus;
+  total_amount: number;
+  shipping_name: string;
+  shipping_phone: string;
+  shipping_address: string;
+  payment_method: string;
+  created_at: string;
+  updated_at: string;
+  user_name?: string;
+  user_email?: string;
+  item_count?: number;
+  items: { product_id: number; name: string; quantity: number; unit_price: number; line_total: number }[];
+}
+
+export interface ChatMessage {
+  id: number;
+  role: "USER" | "ASSISTANT";
+  content: string;
+  created_at: string;
+}
+
+export interface ChatData {
+  messages: ChatMessage[];
+  suggestions: string[];
+  mode: "claude" | "builtin";
+  disclaimer: string;
+}
+
+export interface JournalEntry {
+  id: number;
+  recorded_date: string;
+  mood: Mood | null;
+  acne_severity: number | null;
+  irritation_level: number | null;
+  dryness_level: number | null;
+  redness_level: number | null;
+  overall_condition_score: number;
+  notes: string | null;
+  review_requested: boolean;
+  flag_status: FlagStatus;
+  flag_reason: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  reviewed_by_name: string | null;
+  user_id: number;
+  user_name: string;
+  user_email: string;
+  has_photo: boolean;
 }

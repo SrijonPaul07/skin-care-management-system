@@ -21,16 +21,17 @@ function safeNext(role: string): string {
 export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [remember, setRemember] = useState(true);
+  const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const next: typeof errors = {};
-    if (!email.trim()) next.email = "Enter your email";
+    if (!identifier.trim()) next.identifier = "Enter your email or phone";
     if (!password) next.password = "Enter your password";
     setErrors(next);
     setFormError(null);
@@ -38,7 +39,7 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
-      const user = await login(email.trim(), password);
+      const user = await login(identifier.trim(), password, remember);
       router.replace(safeNext(user.role));
     } catch (err) {
       setFormError(errorMessage(err));
@@ -47,26 +48,18 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard
-      title="Log in"
-      subtitle={
-        <>
-          New here?{" "}
-          <Link href="/register" className="font-semibold text-sage-800 underline underline-offset-2">
-            Create an account
-          </Link>
-        </>
-      }
-    >
+    <AuthCard tab="login" title="Welcome back" subtitle="Log in to see your routine, journal and matches.">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {formError && <Alert>{formError}</Alert>}
         <TextField
-          label="Email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
+          label="Email or phone"
+          type="text"
+          inputMode="email"
+          autoComplete="username"
+          placeholder="you@example.com or 01XXXXXXXXX"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          error={errors.identifier}
           required
         />
         <TextField
@@ -78,9 +71,29 @@ export default function LoginPage() {
           error={errors.password}
           required
         />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-cream-800">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 accent-blush-700"
+            />
+            Remember me
+          </label>
+          <Link href="/forgot-password" className="text-sm font-semibold text-blush-800 underline underline-offset-2">
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" loading={submitting} className="w-full">
           Log in
         </Button>
+        <p className="text-center text-sm text-cream-600">
+          New to Glowwy?{" "}
+          <Link href="/register" className="font-semibold text-blush-800 underline underline-offset-2">
+            Create an account
+          </Link>
+        </p>
       </form>
     </AuthCard>
   );

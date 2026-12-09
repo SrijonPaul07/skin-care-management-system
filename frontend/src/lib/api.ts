@@ -77,6 +77,24 @@ async function requestWithMessage<T>(method: string, path: string, body?: unknow
   return { data: json.data as T, message: json.message as string };
 }
 
+/** Upload a file as the raw request body (used for journal photos). */
+async function putBlob<T>(path: string, blob: Blob): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path), {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": blob.type },
+      body: blob,
+    });
+  } catch {
+    throw new ApiError(0, "Cannot reach the server. Check your connection and try again.");
+  }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.success === false) throw new ApiError(res.status, json.message || "Upload failed.");
+  return json.data as T;
+}
+
 export const api = {
   get: <T>(path: string, query?: Query) => request<T>("GET", path, undefined, query),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body ?? {}),
@@ -84,6 +102,7 @@ export const api = {
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, body ?? {}),
   del: <T>(path: string) => request<T>("DELETE", path),
   postWithMessage: <T>(path: string, body?: unknown) => requestWithMessage<T>("POST", path, body ?? {}),
+  putBlob,
 };
 
 export function errorMessage(err: unknown): string {

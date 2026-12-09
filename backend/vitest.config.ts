@@ -8,6 +8,6 @@ export default defineConfig({
     globalSetup: ['./tests/globalSetup.ts'],
     testTimeout: 20000,
     hookTimeout: 60000,
-    env: { NODE_ENV: 'test' },
+    env: { NODE_ENV: 'test', ASSISTANT_PROVIDER: 'builtin' },
   },
 });

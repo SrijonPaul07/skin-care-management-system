@@ -33,14 +33,16 @@ const registerSchema = z.object({
     .max(72, 'must be at most 72 characters')
     .regex(/[A-Za-z]/, 'must contain a letter')
     .regex(/[0-9]/, 'must contain a number'),
-  phone: optionalText(30),
+  phone: optionalText(30).refine((v) => !v || /^\+?[0-9][0-9 -]{6,18}$/.test(v), 'must be a valid phone number'),
   date_of_birth: isoDate.optional().nullable(),
   gender: z.enum(['FEMALE', 'MALE', 'OTHER']).optional().nullable(),
 });
 
+// "email" accepts an email address or a phone number (Glowwy: "Email / Phone").
 const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().min(1, 'is required'),
+  email: z.string().trim().toLowerCase().min(1, 'is required').max(150),
   password: z.string().min(1, 'is required'),
+  remember: z.boolean().optional().default(false),
 });
 
 router.post('/register', authLimiter, async (req, res) => {
@@ -68,24 +70,26 @@ router.post('/register', authLimiter, async (req, res) => {
     return u!;
   });
 
-  res.cookie(AUTH_COOKIE, signToken(user), authCookieOptions());
+  res.cookie(AUTH_COOKIE, signToken(user), authCookieOptions(false));
   return created(res, { user }, 'Account created');
 });
 
 router.post('/login', authLimiter, async (req, res) => {
   const body = parse(loginSchema, req.body);
-  const found = await users.findByEmailWithHash(body.email);
+  const found = body.email.includes('@')
+    ? await users.findByEmailWithHash(body.email)
+    : await users.findByPhoneWithHash(body.email);
 
   // Same message for "no such email" and "wrong password", so attackers
   // cannot discover which emails are registered.
   const valid = found ? await bcrypt.compare(body.password, found.password_hash) : false;
-  if (!found || !valid) throw ApiError.unauthorized('Incorrect email or password');
+  if (!found || !valid) throw ApiError.unauthorized('Incorrect email, phone or password');
   if (!found.is_active) throw ApiError.forbidden('This account has been deactivated');
 
   const { password_hash: _hash, ...user } = found;
   await logAudit(user.id, 'USER_LOGIN', 'user', user.id);
 
-  res.cookie(AUTH_COOKIE, signToken(user), authCookieOptions());
+  res.cookie(AUTH_COOKIE, signToken(user, body.remember), authCookieOptions(body.remember));
   return ok(res, { user }, 'Logged in');
 });
 
@@ -93,6 +97,30 @@ router.get('/me', requireAuth, async (req, res) => {
   const user = await users.findById(currentUser(req).id);
   if (!user) throw ApiError.notFound('User');
   return ok(res, { user });
+});
+
+// Change your own password (e.g. after the clinic gave you a temporary one).
+const passwordSchema = z.object({
+  current_password: z.string().min(1, 'is required'),
+  new_password: registerSchema.shape.password,
+});
+
+router.put('/password', requireAuth, authLimiter, async (req, res) => {
+  const me = currentUser(req);
+  const body = parse(passwordSchema, req.body);
+  const account = await users.findById(me.id);
+  const found = account ? await users.findByEmailWithHash(account.email) : null;
+  if (!found || !(await bcrypt.compare(body.current_password, found.password_hash))) {
+    throw ApiError.badRequest('Your current password is not correct', { current_password: 'Your current password is not correct' });
+  }
+  if (body.current_password === body.new_password) {
+    throw ApiError.badRequest('Choose a password you have not used just now', {
+      new_password: 'Must be different from your current password',
+    });
+  }
+  await users.setPasswordHash(me.id, await bcrypt.hash(body.new_password, 10));
+  await logAudit(me.id, 'PASSWORD_CHANGED', 'user', me.id);
+  return ok(res, null, 'Password changed');
 });
 
 router.post('/logout', (_req, res) => {

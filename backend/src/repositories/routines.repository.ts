@@ -176,3 +176,95 @@ export async function unavailableProducts(client: PoolClient, productIds: number
   );
   return res.rows.map((r) => r.id);
 }
+
+/**
+ * Routine tracker for one day: the user's newest active MORNING and NIGHT routine,
+ * each step with a "done" flag from routine_step_logs (LEFT JOIN on that date).
+ */
+export function trackerForDay(userId: number, day: string) {
+  return query(
+    `SELECT r.id, r.name, r.routine_type,
+            COALESCE(json_agg(json_build_object(
+                       'id', rp.id, 'step_order', rp.step_order, 'product_id', p.id,
+                       'product_name', p.name, 'category_name', c.name, 'brand', p.brand,
+                       'done', l.routine_product_id IS NOT NULL)
+                     ORDER BY rp.step_order) FILTER (WHERE rp.id IS NOT NULL), '[]') AS steps
+     FROM (
+       SELECT DISTINCT ON (routine_type) id, name, routine_type
+       FROM routines
+       WHERE user_id = $1 AND is_active AND routine_type IN ('MORNING', 'NIGHT')
+       ORDER BY routine_type, updated_at DESC, id DESC
+     ) r
+     LEFT JOIN routine_products rp  ON rp.routine_id = r.id
+     LEFT JOIN products p           ON p.id = rp.product_id
+     LEFT JOIN product_categories c ON c.id = p.category_id
+     LEFT JOIN routine_step_logs l  ON l.routine_product_id = rp.id AND l.log_date = $2
+     GROUP BY r.id, r.name, r.routine_type
+     ORDER BY CASE r.routine_type WHEN 'MORNING' THEN 1 ELSE 2 END`,
+    [userId, day],
+  );
+}
+
+/** Tick or untick one step for a day. Returns false if the step is not the user's. */
+export async function setStepDone(userId: number, stepId: number, day: string, done: boolean): Promise<boolean> {
+  const owned = await queryOne(
+    `SELECT rp.id FROM routine_products rp JOIN routines r ON r.id = rp.routine_id
+     WHERE rp.id = $1 AND r.user_id = $2`,
+    [stepId, userId],
+  );
+  if (!owned) return false;
+  if (done) {
+    await query(
+      `INSERT INTO routine_step_logs (routine_product_id, log_date) VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [stepId, day],
+    );
+  } else {
+    await query('DELETE FROM routine_step_logs WHERE routine_product_id = $1 AND log_date = $2', [stepId, day]);
+  }
+  return true;
+}
+
+/** "Mark as done": tick every step of the routine for that day in one statement. */
+export function completeRoutine(userId: number, routineId: number, day: string) {
+  return query(
+    `INSERT INTO routine_step_logs (routine_product_id, log_date)
+     SELECT rp.id, $3::date
+     FROM routine_products rp JOIN routines r ON r.id = rp.routine_id
+     WHERE r.id = $2 AND r.user_id = $1
+     ON CONFLICT DO NOTHING
+     RETURNING routine_product_id`,
+    [userId, routineId, day],
+  );
+}
+
+/**
+ * Days in a row (ending today or yesterday) on which every step of the routine was done.
+ * Gaps-and-islands: date minus ROW_NUMBER() is constant inside a run of consecutive days.
+ */
+export function streak(userId: number, routineId: number, today: string) {
+  return queryOne<{ streak: number }>(
+    `WITH steps AS (
+       SELECT rp.id FROM routine_products rp JOIN routines r ON r.id = rp.routine_id
+       WHERE r.id = $2 AND r.user_id = $1
+     ),
+     full_days AS (
+       SELECT l.log_date
+       FROM routine_step_logs l
+       WHERE l.routine_product_id IN (SELECT id FROM steps)
+       GROUP BY l.log_date
+       HAVING COUNT(*) = (SELECT COUNT(*) FROM steps)
+     ),
+     islands AS (
+       SELECT log_date, log_date - (ROW_NUMBER() OVER (ORDER BY log_date))::int AS grp
+       FROM full_days
+     )
+     SELECT COALESCE(MAX(cnt), 0)::int AS streak
+     FROM (
+       SELECT grp, COUNT(*) AS cnt, MAX(log_date) AS last_day
+       FROM islands GROUP BY grp
+     ) runs
+     WHERE last_day >= $3::date - 1`,
+    [userId, routineId, today],
+  );
+}

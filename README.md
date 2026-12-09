@@ -1,11 +1,33 @@
-# Skin Care Management System (SCMS)
+# Glowwy: Skin Care Management System
 
-A full-stack **DBMS course project**: a normalized PostgreSQL database (17 tables, 3NF)
-behind an Express REST API and a Next.js web app. Users track their skin profile,
-allergies, products, routines, progress and appointments; an admin manages the catalog,
-users and appointments.
+A full-stack **DBMS course project**: a normalized PostgreSQL database (25 tables, 3NF)
+behind an Express REST API and a Next.js web app called **Glowwy**, "your personal
+skincare assistant".
 
-> This is not a medical system. It stores what users report and never diagnoses or prescribes.
+Users take a skin quiz, find matching products, follow a morning and night routine,
+keep a skin journal, shop (wishlist, cart, cash-on-delivery orders), book
+appointments, and ask the **Glowwy Assistant**, an AI chat. An admin manages the
+catalog, users, orders, appointments, and journal entries flagged for review.
+
+> This is not a medical system. It stores what users report and gives general skincare
+> information only. It never diagnoses or prescribes.
+
+## Features
+
+| Area | What it does |
+|------|--------------|
+| Welcome | Splash screen, 3-slide onboarding, Get Started / Log In |
+| Accounts | Sign up / log in with **email or phone**, "Remember me" (30-day cookie), forgot password (the clinic resets it), change password |
+| Skin quiz | 5 steps: skin type, concerns, sensitivity + goal + monthly budget (৳), allergies, review. Results page with Edit links |
+| Home | Greeting, skin card, quick links, today's morning checklist, evening card, products recommended for your skin and budget |
+| Product finder | Most used / Less used / All, category chips, price range, skin type, concerns, 6 sort orders, badges (Best seller, Top rated, Gentle pick, Popular), allergy warnings |
+| Product page | Size, Best for, key ingredients, precautions, Add to Wishlist / Routine / Cart / cabinet |
+| Routine tracker | Morning / Night tabs, % complete, tick steps for today or the last 7 days, Mark as Done, streak, add a whole routine to the cart |
+| Skin journal | Day strip, mood, Low/Med/High observations, notes, progress photo, "ask the clinic to review", chart and history |
+| Glowwy Assistant | Chat that knows your profile, allergies and routines; suggestions; uses Claude when configured, built-in answers otherwise |
+| Shop | Wishlist, cart, checkout (cash on delivery), order tracking and cancellation |
+| Also kept | Product cabinet, routine builder, appointments, full skin profile |
+| Admin | Dashboard (users, products, orders, revenue, 14-day chart), products (size, stock, precautions, concerns), categories, users (reset password), orders, journal moderation, appointments, audit log |
 
 | Layer    | Technology |
 |----------|------------|
@@ -20,8 +42,9 @@ users and appointments.
 |-------|--------|
 | 1. Project setup | Done |
 | 2. Database: migrations, constraints, indexes, views, functions, triggers, seed | Done |
-| 3–5. Backend API: auth, user features, admin | Done, 41 automated tests passing |
-| 6. Frontend (Next.js): all user and admin pages | Done, 14 automated tests passing |
+| 3–5. Backend API: auth, user features, admin | Done |
+| 6. Frontend (Next.js): all user and admin pages | Done |
+| Glowwy redesign: quiz, finder, tracker, journal, shop, assistant, moderation | Done: 68 backend and 19 frontend tests passing |
 | 7–9. Deployment and final verification | To do |
 
 ## Repository layout
@@ -71,14 +94,30 @@ first-party, both locally and when deployed.
 
 `npm run db:reset` drops everything and rebuilds from scratch (development only).
 
+### Glowwy Assistant (optional AI)
+
+The chat works without any setup, using built-in answers drawn from the database.
+To use Claude instead, give the backend Claude API credentials, then restart it:
+
+```bash
+ant auth login                    # easiest on your own machine: sign in with the browser
+# or put a key from console.anthropic.com in backend/.env:
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+- The default model is Claude Opus 5.5 (`claude-opus-5-5`); set `ANTHROPIC_MODEL` to change it.
+  API calls are billed to your Anthropic account.
+- `ASSISTANT_PROVIDER=builtin` forces the free built-in answers (the tests use this).
+- If Claude is unreachable, the app falls back to the built-in answers automatically.
+
 ### Demo accounts (after seeding)
 
 | Role  | Email | Password |
 |-------|-------|----------|
 | Admin | value of `SEED_ADMIN_EMAIL` (default `admin@scms.local`) | value of `SEED_ADMIN_PASSWORD` in `backend/.env` |
-| User  | `ayesha@example.com`, `rahim@example.com`, `nadia@example.com` | value of `SEED_DEMO_PASSWORD` in `backend/.env` |
+| User  | `ayesha@example.com`, `rahim@example.com`, `nadia@example.com` (or phones `01711000001`, `01711000002`, `01711000003`) | value of `SEED_DEMO_PASSWORD` in `backend/.env` |
 
-All products and brands in the seed data are fictional.
+All products and brands in the seed data are fictional. Product pictures are drawn in SVG; there are no photos.
 
 ## DBMS concepts demonstrated
 
@@ -87,11 +126,13 @@ All products and brands in the seed data are fictional.
 | 3NF normalization | Ingredients and skin types in junction tables, not comma lists |
 | PK / FK / UNIQUE / CHECK / NOT NULL | Every table; see `database/migrations` |
 | 1:1, 1:N, M:N relationships | users–skin_profiles, users–routines, products–ingredients |
-| Indexes, including a partial unique index | `011_indexes.sql`; no double booking in `009_appointments.sql` |
+| Indexes, including partial unique indexes | `011_indexes.sql`; no double booking in `009_appointments.sql`; one phone per account in `014_glowwy.sql` |
 | Views | `vw_product_catalog`, `vw_user_dashboard`, `vw_admin_stats` |
 | Functions | `fn_allergy_conflicts`, `fn_user_skin_score_trend` (LAG window function) |
-| Triggers | `updated_at`, past-date guard, audit log of appointment status changes |
-| Transactions | Routine + steps, product + ingredients, step reorder with a DEFERRABLE constraint |
-| Row locking | `SELECT ... FOR UPDATE` before changing routine steps or appointment status |
-| Joins and aggregates | LEFT JOIN, GROUP BY, HAVING, COUNT(DISTINCT), AVG, RANK, ROW_NUMBER, LATERAL |
+| Triggers | `updated_at`, past-date guard, audit log of appointment and order status changes, automatic journal flagging (`flag_journal_entry`) |
+| Transactions | Routine + steps, product + ingredients, step reorder with a DEFERRABLE constraint, skin quiz (profile + concerns + allergies), checkout |
+| Row locking | `SELECT ... FOR UPDATE` before changing routine steps, appointment or order status, and at checkout so two buyers cannot take the last item |
+| Window functions | `NTILE` (most/less used), `RANK` (best sellers), `ROW_NUMBER` (routine streaks with gaps-and-islands), `SUM() OVER` (cart total), `MODE() WITHIN GROUP` (usual mood) |
+| Joins and aggregates | LEFT JOIN, GROUP BY, HAVING, COUNT(DISTINCT), AVG, FILTER, LATERAL, `generate_series` (orders per day) |
+| Binary data | Journal photos in a `BYTEA` column with size and type CHECKs |
 | SQL injection safety | Every query is parameterized (`$1`, `$2`) |

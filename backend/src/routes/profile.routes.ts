@@ -27,6 +27,23 @@ const concernsSchema = z.object({
     .max(20),
 });
 
+const money = z.number().min(0, 'cannot be negative').max(100000);
+const quizSchema = z
+  .object({
+    skin_type_id: z.number().int().positive(),
+    concern_ids: z.array(z.number().int().positive()).max(20).default([]),
+    sensitivity: z.enum(['LOW', 'MEDIUM', 'HIGH']),
+    primary_goal: z.enum(['CLEAR_SKIN', 'GLOW', 'HYDRATION_REPAIR', 'OIL_CONTROL']),
+    budget_min: money,
+    budget_max: money,
+    // Optional: the quiz may also update the allergy list.
+    allergy_ids: z.array(z.number().int().positive()).max(50).optional(),
+  })
+  .refine((q) => q.budget_min <= q.budget_max, {
+    message: 'minimum cannot be more than maximum',
+    path: ['budget_min'],
+  });
+
 const allergiesSchema = z.object({
   ingredient_ids: z.array(z.number().int().positive()).max(50),
 });
@@ -53,6 +70,28 @@ async function saveProfile(req: import('express').Request, res: import('express'
 }
 router.post('/', saveProfile);
 router.put('/', saveProfile);
+
+// POST /api/profile/quiz : the Glowwy skin quiz. Profile, concerns and allergies
+// are saved in ONE transaction, so a failed step leaves the old profile untouched.
+router.post('/quiz', async (req, res) => {
+  const user = currentUser(req);
+  const body = parse(quizSchema, req.body);
+  const concernIds = [...new Set(body.concern_ids)];
+  await withTransaction(async (client) => {
+    await profile.saveQuiz(client, user.id, body);
+    await profile.replaceConcernsKeepingSeverity(client, user.id, concernIds);
+    if (body.allergy_ids) await profile.replaceAllergies(client, user.id, [...new Set(body.allergy_ids)]);
+    await logAudit(
+      user.id,
+      'SKIN_QUIZ_COMPLETED',
+      'skin_profile',
+      user.id,
+      { skin_type_id: body.skin_type_id, concerns: concernIds.length, goal: body.primary_goal },
+      client,
+    );
+  }, user.id);
+  return ok(res, await fullProfile(user.id), 'Your skin profile is ready');
+});
 
 router.get('/concerns', async (req, res) => ok(res, await profile.getConcerns(currentUser(req).id)));
 

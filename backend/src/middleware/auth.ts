@@ -12,21 +12,27 @@ interface TokenPayload {
   role: 'USER' | 'ADMIN';
 }
 
-export function signToken(user: AuthUser): string {
+/** "Remember me" keeps the user logged in for 30 days instead of 1. */
+export const REMEMBER_ME_DAYS = 30;
+
+export function signToken(user: AuthUser, remember = false): string {
   const payload: TokenPayload = { sub: String(user.id), role: user.role };
   return jwt.sign(payload, env.JWT_SECRET, {
-    expiresIn: env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
+    expiresIn: (remember ? `${REMEMBER_ME_DAYS}d` : env.JWT_EXPIRES_IN) as SignOptions['expiresIn'],
   });
 }
 
-/** Cookie settings: httpOnly so page scripts can never read the token. */
-export function authCookieOptions() {
+/**
+ * Cookie settings: httpOnly so page scripts can never read the token.
+ * Without "remember me" it is a session cookie: it is deleted when the browser closes.
+ */
+export function authCookieOptions(remember = true) {
   return {
     httpOnly: true,
     secure: env.isProduction,
     sameSite: 'lax' as const,
     path: '/',
-    maxAge: 24 * 60 * 60 * 1000,
+    ...(remember ? { maxAge: REMEMBER_ME_DAYS * 24 * 60 * 60 * 1000 } : {}),
   };
 }
 

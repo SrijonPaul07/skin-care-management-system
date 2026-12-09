@@ -24,6 +24,26 @@ export function findByEmailWithHash(email: string) {
   );
 }
 
+/** Phone numbers are stored as typed; compare digits only, so "+880 1711-000001" matches "01711000001". */
+export function findByPhoneWithHash(phone: string) {
+  return queryOne<PublicUser & { password_hash: string }>(
+    `SELECT ${PUBLIC_COLUMNS}, password_hash FROM users
+     WHERE regexp_replace(phone, '\\D', '', 'g') = regexp_replace($1, '\\D', '', 'g')
+        OR regexp_replace(phone, '\\D', '', 'g') = '880' || ltrim(regexp_replace($1, '\\D', '', 'g'), '0')
+        OR '880' || ltrim(regexp_replace(phone, '\\D', '', 'g'), '0') = regexp_replace($1, '\\D', '', 'g')
+     LIMIT 1`,
+    [phone],
+  );
+}
+
+/** Admin: replace a user's password (used for "forgot password" help). */
+export function setPasswordHash(id: number, passwordHash: string) {
+  return queryOne<{ id: number; email: string }>(
+    'UPDATE users SET password_hash = $2 WHERE id = $1 RETURNING id, email',
+    [id, passwordHash],
+  );
+}
+
 export function findById(id: number) {
   return queryOne<PublicUser>(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [id]);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, ConfirmDialog, EmptyState, ErrorState, Loading, PageHeader, Pagination } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorState, Loading, PageHeader, Pagination } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { api, errorMessage } from "@/lib/api";
@@ -17,6 +17,8 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(1);
   const [toggling, setToggling] = useState<AdminUser | null>(null);
   const [busy, setBusy] = useState(false);
+  const [resetting, setResetting] = useState<AdminUser | null>(null);
+  const [temporary, setTemporary] = useState<{ name: string; password: string } | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -30,6 +32,20 @@ export default function AdminUsersPage() {
     () => api.get<Paged<AdminUser>>("/admin/users", { q: query, page, limit: 20 }),
     [query, page],
   );
+
+  async function confirmReset() {
+    if (!resetting) return;
+    setBusy(true);
+    try {
+      const res = await api.post<{ temporary_password: string }>(`/admin/users/${resetting.id}/reset-password`);
+      setTemporary({ name: resetting.full_name, password: res.temporary_password });
+      setResetting(null);
+    } catch (err) {
+      notify(errorMessage(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function confirmToggle() {
     if (!toggling) return;
@@ -48,7 +64,7 @@ export default function AdminUsersPage() {
 
   return (
     <div>
-      <PageHeader title="Users" description="Search users and activate or deactivate accounts. Deactivated users cannot log in." />
+      <PageHeader title="Users" description="Search users, reset a forgotten password, and activate or deactivate accounts. Deactivated users cannot log in." />
       <div role="search" className="mb-4 max-w-md">
         <label htmlFor="user-search" className="mb-1.5 block text-sm font-medium">
           Search by name or email
@@ -58,7 +74,7 @@ export default function AdminUsersPage() {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="block min-h-11 w-full rounded-lg border border-sand-300 bg-white px-3 text-base focus:border-sage-600 focus:outline-2 focus:outline-sage-600/30"
+          className="block min-h-11 w-full rounded-lg border border-cream-300 bg-white px-3 text-base focus:border-blush-600 focus:outline-2 focus:outline-blush-600/30"
         />
       </div>
 
@@ -70,9 +86,9 @@ export default function AdminUsersPage() {
         <EmptyState title="No users found" message="Try another name or email." />
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-sand-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-cream-200 bg-white">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-sand-200 text-sand-600">
+              <thead className="border-b border-cream-200 text-cream-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">Name</th>
                   <th scope="col" className="px-3 py-3 font-semibold">Role</th>
@@ -83,12 +99,12 @@ export default function AdminUsersPage() {
                   <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sand-100">
+              <tbody className="divide-y divide-cream-100">
                 {data.items.map((u) => (
                   <tr key={u.id}>
                     <td className="px-5 py-3">
                       <p className="font-medium">{u.full_name}</p>
-                      <p className="text-sand-600">{u.email}</p>
+                      <p className="text-cream-600">{u.email}</p>
                     </td>
                     <td className="px-3 py-3">{u.role === "ADMIN" ? <Badge tone="blue">Admin</Badge> : "User"}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{u.routine_count}</td>
@@ -97,11 +113,16 @@ export default function AdminUsersPage() {
                     <td className="px-3 py-3">
                       <Badge tone={u.is_active ? "green" : "pink"}>{u.is_active ? "Active" : "Deactivated"}</Badge>
                     </td>
-                    <td className="px-5 py-2 text-right">
+                    <td className="whitespace-nowrap px-5 py-2 text-right">
                       {u.id !== me?.id && (
-                        <Button variant={u.is_active ? "ghost" : "secondary"} onClick={() => setToggling(u)}>
-                          {u.is_active ? "Deactivate" : "Activate"}
-                        </Button>
+                        <>
+                          <Button variant="ghost" onClick={() => setResetting(u)}>
+                            Reset password<span className="sr-only"> for {u.full_name}</span>
+                          </Button>
+                          <Button variant={u.is_active ? "ghost" : "secondary"} onClick={() => setToggling(u)}>
+                            {u.is_active ? "Deactivate" : "Activate"}
+                          </Button>
+                        </>
                       )}
                     </td>
                   </tr>
@@ -112,6 +133,25 @@ export default function AdminUsersPage() {
           <Pagination page={data.page} totalPages={data.totalPages} total={data.total} onPage={setPage} noun="users" />
         </>
       )}
+
+      <ConfirmDialog
+        open={!!resetting}
+        title="Reset this password?"
+        message={`${resetting?.full_name}'s current password will stop working. You will get a temporary password to give them (for example at the front desk or by phone).`}
+        confirmLabel="Reset password"
+        busy={busy}
+        onConfirm={confirmReset}
+        onCancel={() => setResetting(null)}
+      />
+
+      <Dialog open={!!temporary} onClose={() => setTemporary(null)} title="Temporary password">
+        <p className="text-cream-700">Give this password to {temporary?.name}. Ask them to change it from their profile after logging in.</p>
+        <p className="mt-4 select-all rounded-2xl bg-cream-100 px-4 py-3 text-center font-mono text-xl tracking-wider">{temporary?.password}</p>
+        <p className="mt-2 text-sm text-cream-600">It is shown only once.</p>
+        <div className="mt-5 flex justify-end">
+          <Button onClick={() => setTemporary(null)}>Done</Button>
+        </div>
+      </Dialog>
 
       <ConfirmDialog
         open={!!toggling}

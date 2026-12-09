@@ -66,7 +66,7 @@ export default function RoutineDetailPage() {
   return (
     <div>
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
-        <Link href="/routines" className="font-medium text-sage-800 underline underline-offset-2">
+        <Link href="/routines" className="font-medium text-blush-800 underline underline-offset-2">
           Routines
         </Link>
       </nav>
@@ -78,10 +78,10 @@ export default function RoutineDetailPage() {
             {!routine.is_active && <Badge>Inactive</Badge>}
           </div>
           <h1 className="mt-2 text-3xl font-display font-semibold tracking-tight sm:text-4xl">{routine.name}</h1>
-          <p className="mt-1 text-sand-600">
+          <p className="mt-1 text-cream-600">
             {plural(routine.steps.length, "step")} · updated {formatDateTime(routine.updated_at)}
           </p>
-          {routine.description && <p className="mt-2 max-w-2xl text-sand-700">{routine.description}</p>}
+          {routine.description && <p className="mt-2 max-w-2xl text-cream-700">{routine.description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setEditOpen(true)}>
@@ -110,28 +110,28 @@ export default function RoutineDetailPage() {
           </Button>
         </div>
         {routine.steps.length === 0 ? (
-          <p className="py-6 text-center text-sand-600">No steps yet. Add the first product.</p>
+          <p className="py-6 text-center text-cream-600">No steps yet. Add the first product.</p>
         ) : (
           <ol className="space-y-3" aria-busy={working}>
             {routine.steps.map((s, i) => (
               <li
                 key={s.id}
                 className={`flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center ${
-                  s.has_allergy_conflict ? "border-rose-200 bg-rose-50" : "border-sand-200"
+                  s.has_allergy_conflict ? "border-rose-200 bg-rose-50" : "border-cream-200"
                 }`}
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-sage-700 font-bold text-white">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush-700 font-bold text-white">
                   {s.step_order}
                 </span>
                 <div className="min-w-0 flex-1">
                   <Link href={`/products/${s.product_id}`} className="font-bold hover:underline">
                     {s.product_name}
                   </Link>
-                  <p className="text-sm text-sand-600">
+                  <p className="text-sm text-cream-600">
                     {s.category_name}
                     {s.frequency && ` · ${s.frequency}`}
                   </p>
-                  {s.usage_instructions && <p className="mt-1 text-sm text-sand-700">{s.usage_instructions}</p>}
+                  {s.usage_instructions && <p className="mt-1 text-sm text-cream-700">{s.usage_instructions}</p>}
                   <div className="mt-1 flex flex-wrap gap-2">
                     {s.has_allergy_conflict && <AllergyBadge />}
                     {!s.product_is_active && <Badge tone="amber">No longer sold</Badge>}
@@ -269,7 +269,7 @@ function EditDetails({
       </SelectField>
       <TextArea label="Description" value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} />
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" className="h-4 w-4 accent-sage-700" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        <input type="checkbox" className="h-4 w-4 accent-blush-700" checked={active} onChange={(e) => setActive(e.target.checked)} />
         <span>Active (shown on my dashboard)</span>
       </label>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

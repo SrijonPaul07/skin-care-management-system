@@ -5,6 +5,10 @@ import { ApiError } from '../utils/http';
 /** Friendly messages for PostgreSQL constraint names. */
 const constraintMessages: Record<string, string> = {
   users_email_key: 'An account with this email already exists',
+  uq_users_phone: 'An account with this phone number already exists',
+  cart_items_quantity_check: 'Quantity must be between 1 and 10',
+  products_stock_check: 'Not enough stock for this product',
+  skin_profiles_budget_check: 'The minimum budget cannot be more than the maximum',
   uq_appointments_active_slot: 'That time slot is already booked. Please choose another time.',
   routine_products_step_unique: 'Two steps cannot have the same position in a routine',
   progress_one_per_day: 'You already have a progress record for this date',

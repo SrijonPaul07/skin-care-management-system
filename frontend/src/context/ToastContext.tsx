@@ -32,9 +32,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => ({ notify }), [notify]);
 
   const toneClass: Record<Tone, string> = {
-    success: "border-sage-600 bg-white text-sand-900",
-    error: "border-rose-600 bg-white text-sand-900",
-    info: "border-sand-500 bg-white text-sand-900",
+    success: "border-blush-600 bg-white text-cream-900",
+    error: "border-rose-600 bg-white text-cream-900",
+    info: "border-cream-500 bg-white text-cream-900",
   };
 
   return (
@@ -48,13 +48,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border-l-4 px-4 py-3 shadow-lg ring-1 ring-sand-200 ${toneClass[t.tone]}`}
+            className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border-l-4 px-4 py-3 shadow-lg ring-1 ring-cream-200 ${toneClass[t.tone]}`}
           >
             <p className="flex-1 text-sm">{t.message}</p>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              className="-m-1 rounded p-1 text-sand-500 hover:text-sand-900 focus-visible:outline-2 focus-visible:outline-sage-600"
+              className="-m-1 rounded p-1 text-cream-500 hover:text-cream-900 focus-visible:outline-2 focus-visible:outline-blush-600"
               aria-label="Dismiss message"
             >
               ✕

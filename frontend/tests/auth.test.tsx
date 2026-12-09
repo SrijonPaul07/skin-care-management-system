@@ -12,7 +12,7 @@ describe("Login form", () => {
     const fetchMock = mockApi({ "GET /auth/me": () => notLoggedIn });
     renderWithProviders(<LoginPage />);
     await userEvent.click(screen.getByRole("button", { name: "Log in" }));
-    expect(screen.getByText("Enter your email")).toBeInTheDocument();
+    expect(screen.getByText("Enter your email or phone")).toBeInTheDocument();
     expect(screen.getByText("Enter your password")).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([u]) => String(u).includes("/auth/login"))).toBe(false);
   });

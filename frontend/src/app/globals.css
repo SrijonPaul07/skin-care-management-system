@@ -1,43 +1,55 @@
 @import "tailwindcss";
 
 /*
-  Theme: "daisy field". Sage green, warm cream, white petals and a pollen-yellow centre.
-  - sage:   brand green. 400 is the soft sage of the brand panels;
-            700+ is used for buttons and text so white/dark text stays readable.
-  - sand:   warm cream neutrals for backgrounds, borders and body text.
-  - pollen: small yellow accents (daisy centres, highlights).
+  Theme: "Glowwy". Cream background with a blush glow, dusty-rose actions,
+  coral highlights, leaf-sage labels and deep cocoa text.
+  - blush: brand dusty rose. 500 is the soft rose of the design (#c98286);
+           700+ is used for buttons and text so white text stays readable.
+  - cream: warm neutrals for backgrounds, borders and body text (900 = cocoa #3a2220).
+  - coral: selected chips, outline buttons and small highlights.
+  - leaf:  the muted sage of the small uppercase labels.
 */
 @theme inline {
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), "Avenir Next", Avenir, ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-serif), ui-serif, Georgia, serif;
 
-  --color-sage-50: #f4f7ee;
-  --color-sage-100: #e6eedb;
-  --color-sage-200: #d0e0bb;
-  --color-sage-300: #b4cd94;
-  --color-sage-400: #98b871;
-  --color-sage-500: #7b9d55;
-  --color-sage-600: #5f8140;
-  --color-sage-700: #4a6833;
-  --color-sage-800: #3a5228;
-  --color-sage-900: #2b3d1e;
-  --color-sage-950: #1b2713;
+  --color-blush-50: #fdf3f2;
+  --color-blush-100: #f9e4e2;
+  --color-blush-200: #f2cdca;
+  --color-blush-300: #e6b0ad;
+  --color-blush-400: #d9959a;
+  --color-blush-500: #c98286;
+  --color-blush-600: #b4666d;
+  --color-blush-700: #9c4f57;
+  --color-blush-800: #7f3f47;
+  --color-blush-900: #62323a;
+  --color-blush-950: #3d1d22;
 
-  --color-sand-50: #fbf8f2;
-  --color-sand-100: #f4eee2;
-  --color-sand-200: #e9e0cd;
-  --color-sand-300: #d9cbb0;
-  --color-sand-400: #b3a488;
-  --color-sand-500: #85796a;
-  --color-sand-600: #665d51;
-  --color-sand-700: #4f483f;
-  --color-sand-800: #39342d;
-  --color-sand-900: #27231e;
-  --color-sand-950: #1a1714;
+  --color-cream-50: #fdf8f4;
+  --color-cream-100: #f8eee7;
+  --color-cream-200: #efdfd5;
+  --color-cream-300: #e0c9bb;
+  --color-cream-400: #bfa395;
+  --color-cream-500: #866860;
+  --color-cream-600: #6e5550;
+  --color-cream-700: #5a3f3b;
+  --color-cream-800: #4a2c2a;
+  --color-cream-900: #3a2220;
+  --color-cream-950: #241413;
 
-  --color-pollen-300: #f6cf6b;
-  --color-pollen-400: #f0b93a;
-  --color-pollen-500: #e0a21c;
+  --color-coral-50: #fdf0ee;
+  --color-coral-100: #fbddd8;
+  --color-coral-300: #f3a89d;
+  --color-coral-400: #ec8a7c;
+  --color-coral-500: #e57062;
+  --color-coral-600: #c95546;
+  --color-coral-700: #a8443a;
+
+  --color-leaf-100: #e8eee5;
+  --color-leaf-300: #bccab6;
+  --color-leaf-500: #889c82;
+  --color-leaf-600: #6b7f66;
+  --color-leaf-700: #55684f;
 }
 
 :root {
@@ -49,8 +61,22 @@ html {
 }
 
 body {
-  background: var(--color-sand-50);
-  color: var(--color-sand-900);
+  background: var(--color-cream-50);
+  color: var(--color-cream-900);
+}
+
+/* DM Serif Display has a single weight: never fake a bold version of it. */
+.font-display {
+  font-synthesis-weight: none;
+}
+
+/* Small uppercase labels in sage, as in the design. */
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-leaf-700);
 }
 
 /* Respect users who prefer less motion. */
@@ -63,17 +89,66 @@ body {
   }
 }
 
-/* Gentle sway for the decorative daisies on the landing page. */
-@keyframes sway {
+/* Slow drift for the blurred glow blobs behind every page. */
+@keyframes drift {
   0%,
   100% {
-    transform: rotate(-3deg);
+    transform: translate(0, 0) rotate(var(--r, 0deg));
   }
   50% {
-    transform: rotate(3deg);
+    transform: translate(2%, 3%) rotate(var(--r, 0deg));
   }
 }
-.animate-sway {
-  animation: sway 6s ease-in-out infinite;
-  transform-origin: 50% 100%;
+.animate-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+
+/* Splash screen: the logo fades in, then the whole screen fades out. */
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.animate-splash-in {
+  animation: splash-in 0.8s ease-out both;
+}
+.animate-splash-out {
+  animation: splash-out 0.5s ease-in 1.6s forwards;
+}
+
+/* Typing dots in the assistant chat. */
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.typing-dot {
+  animation: blink 1.2s infinite both;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Range sliders (budget) in the theme colours. */
+input[type="range"].glow-range {
+  accent-color: var(--color-coral-500);
 }
